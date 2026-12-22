@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store.css">
+<style>
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 16px}.crumbs a:hover{color:var(--blue)}.crumbs b{color:var(--text)}
+.pd{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:start}
+.gal{position:sticky;top:140px}
+.main-img{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;aspect-ratio:4/3;position:relative;cursor:zoom-in}
+.main-img .inner{transition:transform .35s ease;height:100%;transform-origin:center;perspective:900px}
+.main-img .rot{height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.main-img.dragging .rot{transition:none}.main-img.dragging{cursor:grabbing}
+.main-img.spin .rot{animation:wob 5s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotateY(-32deg) rotateX(6deg)}50%{transform:rotateY(32deg) rotateX(-5deg)}}
+.b3d{position:absolute;bottom:12px;right:14px;z-index:3;background:var(--navy);color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;display:flex;gap:6px;align-items:center;box-shadow:0 8px 20px #0b1b3333;transition:.2s}
+.b3d:hover{transform:translateY(-2px)}.b3d.on{background:var(--blue)}
+.thumbs .t3d{display:grid;place-items:center;font-weight:800;color:var(--blue);font-size:15px;background:linear-gradient(135deg,#eef4ff,#fff)}
+.main-img.zoom .inner{transform:scale(1.8)}
+.main-img .fade{animation:fadeIn .45s}
+@keyframes fadeIn{from{opacity:0;transform:scale(.98)}}
+.main-img .flags{top:16px;left:16px}
+.view-lbl{position:absolute;bottom:14px;left:16px;background:#ffffffd9;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.thumbs button{border:2px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;transition:.2s;background:#fff}
+.thumbs button:hover{transform:translateY(-2px)}.thumbs button.on{border-color:var(--blue);box-shadow:0 6px 16px #1f6feb30}
+.info .cat{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+.info h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;line-height:1.15;margin:8px 0 10px}
+.meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.pbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:20px}
+.pbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.pbig b{font-size:36px;letter-spacing:-.02em}.pbig s{color:var(--muted);font-size:17px}
+.saveb{background:#dcfce7;color:var(--mint);font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px}
+.emi2{font-size:13.5px;color:var(--muted);margin-top:4px}
+.stockline{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:16px 0}
+.stockline i{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #16a34a22}.stockline.low i{background:var(--amber);box-shadow:0 0 0 4px #f59e0b22}.stockline.out i{background:var(--red)}
+.buy{display:flex;gap:10px;flex-wrap:wrap}
+.qbig{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:13px}.qbig button{width:44px;height:48px;font-size:18px;font-weight:700}.qbig span{width:36px;text-align:center;font-weight:800}
+.buy .btn{flex:1;min-width:150px}
+.wbtn{width:50px;height:50px;border-radius:13px;border:1.5px solid var(--line);display:grid;place-items:center;transition:.2s}.wbtn.on{color:var(--red);border-color:#fecdd3;background:#fff1f2}.wbtn.on svg{fill:var(--red)}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.perk{display:flex;gap:10px;align-items:center;font-size:13px;background:var(--bg);border-radius:12px;padding:10px 12px}.perk b{display:block;font-size:13.5px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.key{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}.key b{display:block;font-size:17px}.key span{font-size:12px;color:var(--muted)}
+.fits{margin-top:14px;background:linear-gradient(90deg,#e7f0ff,#f4f9ff);border:1px solid #cfe0ff;border-radius:14px;padding:12px 16px;font-size:13.5px}
+.tabs{margin-top:56px;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.tabh{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:8px;overflow-x:auto;position:relative}
+.tabh button{padding:11px 18px;border-radius:12px;font-weight:700;color:var(--muted);white-space:nowrap;transition:.2s}.tabh button.on{background:#eef4ff;color:var(--blue)}
+.tabb{padding:28px;animation:fadeIn .4s}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.ft{background:var(--bg);border-radius:16px;padding:18px}.ft i{font-style:normal;font-size:26px}.ft b{display:block;margin-top:8px}
+.spec{width:100%;border-collapse:collapse}.spec td{padding:13px 4px;border-bottom:1px solid var(--line);font-size:14.5px}.spec td:first-child{color:var(--muted);width:40%}
+.rv{display:grid;grid-template-columns:240px 1fr;gap:30px}
+.score b{font-size:54px;letter-spacing:-.03em}.rbar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:5px 0}.rbar div{flex:1;height:7px;background:var(--line);border-radius:9px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--amber)}
+.review{padding:16px 0;border-bottom:1px solid var(--line)}.review:last-child{border:0}.review .who{display:flex;gap:10px;align-items:center}.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800}
+.rel{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}.rel .pc{flex:0 0 270px;scroll-snap-align:start}
+.relnav{display:flex;gap:8px}.relnav button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;transition:.2s}.relnav button:hover{background:var(--navy);color:#fff}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:35;transform:translateY(100%);transition:transform .35s;box-shadow:0 -10px 30px #0b1b3312}
+.sticky.show{transform:none}.sticky .wrap{display:flex;align-items:center;gap:14px;height:72px}.sticky .th{width:80px;border-radius:10px;overflow:hidden}
+@media(max-width:900px){.pd{grid-template-columns:1fr}.gal{position:static}.feat{grid-template-columns:1fr 1fr}.rv{grid-template-columns:1fr}.keys{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.perks{grid-template-columns:1fr}.sticky .nm{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="page"></main>
+<div class="sticky" id="sticky"></div>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+const p=DB.product(id)||DB.products()[0];
+Store.chrome(p?DEPT_OF[p.type]:'all');
+const {$,$$,esc,I}=Store,M=n=>DB.money(n);
+if(!p){$('#page').innerHTML='<div class="empty" style="margin:60px 0">Product not found. <a href="shop.html">Back to shop</a></div>';throw 0}
+document.title=p.name+' · '+DB.settings().name;
+const sp=DB.specs(p),off=p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0,rv=Store.reviews(p);
+const isAC=DB.isAC(p),dept=DB.dept(p),DEP=DB.DEPTS[dept];
+const VIEWS=(isAC?[['front','Front view'],['side','Angle view'],['outdoor','Outdoor unit'],['remote','Remote']].filter(v=>!(v[0]==='outdoor'&&['window','portable'].includes(p.type))&&!(v[0]==='side'&&p.type!=='split')):[['front',p.image?'Photo':'Front view']]).concat([['3d','3D view']]);
+let qty=1;
+
+$('#page').innerHTML=`
+<div class="crumbs"><a href="shop.html">Shop</a> / <a href="shop.html?dept=${dept}">${DEP.label}</a> / <a href="shop.html?type=${p.type}">${DB.TYPES[p.type]}</a> / <b>${esc(p.name)}</b></div>
+<div class="pd">
+  <div class="gal">
+    <div class="main-img" id="mi"><div class="flags">${off?`<span class="flag sale">-${off}%</span>`:''}${p.inverter?'<span class="flag">Inverter</span>':''}</div><div class="inner fade" id="miIn"><div class="rot" id="rot">${productPic(p,'100%')}</div></div><span class="view-lbl" id="vl">${VIEWS[0][1]}</span><button class="b3d" id="b3d" title="Spin in 3D">⟲ 3D</button></div>
+    <div class="thumbs" style="grid-template-columns:repeat(${Math.max(VIEWS.length,3)},1fr)">${VIEWS.map((v,i)=>v[0]==='3d'?`<button class="t3d" data-v="3d" data-l="3D view" aria-label="3D view">⟲ 3D</button>`:`<button class="${i?'':'on'}" data-v="${v[0]}" data-l="${v[1]}" aria-label="${v[1]}">${v[0]==='front'?productPic(p,'100%',{anim:false}):productArt(p.type,'100%',{view:v[0],anim:false})}</button>`).join('')}</div>
+  </div>
+  <div class="info">
+    <div class="cat">${esc(sp.line)}</div>
+    <h1>${esc(p.name)}</h1>
+    <div class="meta"><span><span class="stars">${Store.stars(p.rating||4)}</span> <b style="color:var(--text)">${(p.rating||4).toFixed(1)}</b> · ${rv} reviews</span>${sp.energy?Store.energy(sp.energy):''}<span>SKU ${p.id.toUpperCase()}</span></div>
+    <p style="color:#334155;margin-top:14px">${esc(p.desc)}</p>
+    ${isAC?`<div class="keys"><div class="key"><b>${sp.btu.toLocaleString()}</b><span>BTU/h</span></div><div class="key"><b>~${sp.area} m²</b><span>Room size</span></div><div class="key"><b>${sp.noise}</b><span>Indoor noise</span></div></div>
+    <div class="fits">❄ Not sure ${p.ton} ton is right? <a href="index.html" style="color:var(--blue);font-weight:700">Check your room in the calculator →</a></div>`
+    :sp.features.length?`<div class="keys">${sp.features.slice(0,3).map(f=>`<div class="key"><b style="font-size:15px">${esc(f)}</b><span>Highlight</span></div>`).join('')}</div>`:''}
+    <div class="pbox">
+      <div class="pbig"><b>${M(p.price)}</b>${off?`<s>${M(p.oldPrice)}</s><span class="saveb">Save ${M(p.oldPrice-p.price)}</span>`:''}</div>
+      <div class="emi2">or <b>${M(sp.emi)}/month</b> for 12 months · price includes delivery</div>
+      <div class="stockline ${p.stock===0?'out':p.stock<5?'low':''}"><i></i>${p.stock===0?'Out of stock':p.stock<5?`Hurry, only ${p.stock} left`:'In stock, ready to ship'}</div>
+      <div class="buy">
+        <div class="qbig"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>
+        <button class="btn pri" id="addMain" ${p.stock?'':'disabled'}>${I.cart} Add to cart</button>
+        <button class="wbtn ${DB.wish().includes(p.id)?'on':''}" data-wish="${p.id}" aria-label="Save">${I.heart}</button>
+      </div>
+      <button class="btn dark" id="buyNow" style="width:100%;margin-top:10px" ${p.stock?'':'disabled'}>Buy now</button>
+      <div class="perks">${isAC?`<div class="perk">🛠️<div><b>Free installation</b>Within 48 hours</div></div><div class="perk">🛡️<div><b>${sp.warranty}</b>Plus 1 year parts</div></div>`:`<div class="perk">✅<div><b>100% genuine</b>Sealed box</div></div><div class="perk">🛡️<div><b>${sp.warranty}</b>Easy claims</div></div>`}<div class="perk">🚚<div><b>Delivery 1–3 days</b>Most cities</div></div><div class="perk">↩️<div><b>7 day returns</b>If it arrives damaged</div></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="tabs reveal">
+  <div class="tabh" id="tabh"><button class="on" data-t="ov">Overview</button><button data-t="sp">Specifications</button><button data-t="in">${isAC?'Installation':'Delivery'}</button><button data-t="rv">Reviews (${rv})</button></div>
+  <div id="tabb"></div>
+</section>
+
+<section class="sec">
+  <div class="sh"><div><h2>You may also like</h2><p>${isAC?'Similar size or type.':'More from '+DEP.label+'.'}</p></div><div class="relnav"><button id="rl">‹</button><button id="rr">›</button></div></div>
+  <div class="rel" id="rel"></div>
+</section>`;
+
+/* gallery */
+const mi=$('#mi');
+function spin3d(on){mi.classList.toggle('spin',on);mi.classList.remove('zoom');$('#b3d').classList.toggle('on',on);if(on)$('#rot').style.transform=''}
+$('.thumbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('.thumbs button').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.v==='3d'){spin3d(true);$('#vl').textContent='3D view · drag to turn';return}
+  spin3d(false);const m=$('#miIn');m.classList.remove('fade');void m.offsetWidth;m.classList.add('fade');$('#rot').innerHTML=b.dataset.v==='front'?productPic(p,'100%'):productArt(p.type,'100%',{view:b.dataset.v});$('#rot').style.transform='';$('#vl').textContent=b.dataset.l};
+$('#b3d').onclick=e=>{e.stopPropagation();spin3d(!mi.classList.contains('spin'))};
+/* drag the picture to turn it in 3D */
+let dr=null,dragged=false;
+mi.addEventListener('pointerdown',e=>{if(e.target.closest('.b3d'))return;dr={x:e.clientX,y:e.clientY};dragged=false});
+addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dragged&&Math.hypot(dx,dy)<6)return;
+  if(!dragged){dragged=true;mi.classList.add('dragging');mi.classList.remove('zoom','spin');$('#b3d').classList.remove('on')}
+  $('#rot').style.transform=`rotateY(${Math.max(-55,Math.min(55,dx*.4))}deg) rotateX(${Math.max(-25,Math.min(25,-dy*.25))}deg)`});
+addEventListener('pointerup',()=>{if(!dr)return;dr=null;if(dragged){mi.classList.remove('dragging');setTimeout(()=>{$('#rot').style.transform=''},700)}});
+mi.onclick=e=>{if(dragged||e.target.closest('.b3d')){dragged=false;return}if(!mi.classList.contains('spin'))mi.classList.toggle('zoom')};
+mi.onmousemove=e=>{const r=mi.getBoundingClientRect();$('#miIn').style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`};
+mi.onmouseleave=()=>mi.classList.remove('zoom');
+
+/* qty + buy */
+const setQ=v=>{qty=Math.max(1,Math.min(p.stock||1,v));$('#qv').textContent=qty};
+$('#qm').onclick=()=>setQ(qty-1);$('#qp').onclick=()=>setQ(qty+1);
+$('#addMain').onclick=e=>Store.add(p.id,e.currentTarget,qty);
+$('#buyNow').onclick=e=>{Store.add(p.id,e.currentTarget,qty);setTimeout(()=>document.getElementById('openCart').click(),500)};
+
+/* tabs */
+const TABS={
+ ov:()=>!isAC?`<h3 style="font-size:20px">Why you will like it</h3><p style="color:var(--muted);margin-top:6px;max-width:720px">${esc(p.desc)}</p>
+  <div class="feat">${sp.features.map((f,i)=>`<div class="ft"><i>${['⭐','✨','💎','🎁','⚡','🛡️','📦','💯'][i%8]}</i><b>${esc(f)}</b></div>`).join('')}</div>`
+  :`<h3 style="font-size:20px">Why you will like it</h3><p style="color:var(--muted);margin-top:6px;max-width:720px">${esc(p.desc)} Rated for rooms of about ${sp.area} m² in hot weather, with ${p.inverter?'an inverter compressor that slows down instead of switching off, so the temperature stays steady and bills stay lower':'a fixed-speed compressor that is simple to service and cheaper to buy'}.</p>
+  <div class="feat">${sp.features.map((f,i)=>`<div class="ft"><i>${['📱','🌙','✨','⚡','🌀','⏲️','💧','🧰'][i%8]}</i><b>${f}</b><span style="font-size:13px;color:var(--muted)">${['Control it from your phone','Gently raises the set point at night','Keeps the coil clean and fresh','Quick cool-down on hot days'][i%4]}</span></div>`).join('')}</div>`,
+ sp:()=>`<table class="spec">${(isAC?null:[['Department',DEP.label],['Category',DB.TYPES[p.type]],...sp.features.map((f,i)=>['Feature '+(i+1),esc(f)]),['Warranty',sp.warranty],['SKU',p.id.toUpperCase()],['Stock',p.stock+' units']])||[['Type',DB.TYPES[p.type]],['Capacity',p.ton+' ton ('+sp.btu.toLocaleString()+' BTU/h)'],['Compressor',p.inverter?'Inverter (variable speed)':'Fixed speed'],['Suits room size','About '+sp.area+' m²'],['Energy rating',sp.energy+' of 5'],['Rated power',sp.power],['Indoor noise',sp.noise],['Refrigerant',sp.refrigerant],['Warranty',sp.warranty+', 1 year parts'],['Stock',p.stock+' units']].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</table>`,
+ in:()=>!isAC?`<div class="feat">${[['📦','Packed with care','Sealed and checked before it leaves.'],['🚚','Fast delivery','1 to 3 days in most cities.'],['💵','Pay on delivery','Or bank transfer.'],['↩️','7 day returns','If it arrives damaged or faulty.']].map(s=>`<div class="ft"><i>${s[0]}</i><b>${s[1]}</b><span style="font-size:13px;color:var(--muted)">${s[2]}</span></div>`).join('')}</div>`
+  :`<div class="feat">${[['📞','We call you','Within a day of your order to fix a time.'],['📐','Site check','The technician confirms size, wiring and outdoor spot.'],['🔧','Install','Mounting, piping up to 3 m and a test run.'],['✅','Handover','We show you the remote and clean up.']].map(s=>`<div class="ft"><i>${s[0]}</i><b>${s[1]}</b><span style="font-size:13px;color:var(--muted)">${s[2]}</span></div>`).join('')}</div><p style="color:var(--muted);margin-top:16px;font-size:13.5px">Extra piping, stands and wall cutting are charged separately after the site check.</p>`,
+ rv:()=>{const dist=[62,24,9,3,2],R=isAC?[['Ahmed K.',5,'Cools the room in minutes and is very quiet at night.'],['Fatima S.',4,'Good unit. Installation team came on time and were tidy.'],['Hamza R.',5,'Electricity bill went down compared to my old AC.']]:[['Ahmed K.',5,'Exactly as shown, well packed and delivered quickly.'],['Fatima S.',4,'Good quality for the price. Would buy again.'],['Hamza R.',5,'Arrived in two days and works perfectly.']];
+  return `<div class="rv"><div class="score"><b>${(p.rating||4).toFixed(1)}</b><div class="stars" style="font-size:18px">${Store.stars(p.rating||4)}</div><div style="color:var(--muted);font-size:13px;margin-bottom:10px">${rv} reviews</div>${dist.map((d,i)=>`<div class="rbar">${5-i}★<div><i style="width:${d}%"></i></div>${d}%</div>`).join('')}</div>
+  <div>${R.map(r=>`<div class="review"><div class="who"><span class="av">${r[0][0]}</span><div><b>${r[0]}</b><div class="stars">${Store.stars(r[1])}</div></div></div><p style="margin-top:8px;color:#334155">${r[2]}</p></div>`).join('')}<p style="font-size:12px;color:var(--muted);margin-top:10px">Sample reviews for this demo.</p></div></div>`}
+};
+const showTab=t=>{$$('#tabh button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#tabb').outerHTML=`<div class="tabb" id="tabb">${TABS[t]()}</div>`};
+$('#tabh').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};showTab('ov');
+
+/* related */
+const score=x=>(DB.dept(x)!==dept)*10+(x.type!==p.type)+(isAC?Math.abs(x.ton-p.ton):0);
+const rel=DB.products().filter(x=>x.id!==p.id).sort((a,b)=>score(a)-score(b)).slice(0,8);
+$('#rel').innerHTML=rel.map(Store.card).join('');
+$('#rl').onclick=()=>$('#rel').scrollBy({left:-290,behavior:'smooth'});$('#rr').onclick=()=>$('#rel').scrollBy({left:290,behavior:'smooth'});
+
+/* sticky buy bar */
+$('#sticky').innerHTML=`<div class="wrap"><div class="th">${productPic(p,60,{anim:false,fit:'slice'})}</div><div class="nm" style="flex:1"><b>${esc(p.name)}</b><div style="font-size:13px;color:var(--muted)">${esc(sp.line)}</div></div><b style="font-size:20px;margin-left:auto">${M(p.price)}</b><button class="btn pri" data-add="${p.id}" ${p.stock?'':'disabled'}>Add to cart</button></div>`;
+new IntersectionObserver(([e])=>$('#sticky').classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.top<0)).observe($('#addMain'));
+$$('.reveal').forEach(el=>Store._io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store.css">
+<style>
+/* hero slider */
+.hero{margin-top:22px;position:relative;border-radius:28px;overflow:hidden;background:var(--navy);min-height:400px}
+.slides{display:flex;transition:transform .8s cubic-bezier(.65,0,.35,1);height:100%}
+.slide{flex:0 0 100%;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:46px 56px;gap:20px;color:#fff;position:relative;min-height:400px}
+.slide::before{content:"";position:absolute;inset:0;background:var(--g);z-index:0}
+.slide>*{position:relative;z-index:1}
+.slide .eyebrow{display:inline-block;background:#ffffff1f;border:1px solid #ffffff33;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.slide h1{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.03em;margin:16px 0 12px;font-weight:800}
+.slide h1 span{color:var(--sky)}
+.slide p{color:#dbe4f0;max-width:440px}
+.slide .price{margin:20px 0 24px;display:flex;align-items:baseline;gap:12px}.slide .price b{font-size:30px}.slide .price s{color:#94a3b8}
+.slide .art{border-radius:24px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 30px 60px #0006;transform:perspective(900px) rotateY(-8deg);transition:transform .6s}
+.slide .art:hover{transform:perspective(900px) rotateY(0)}
+.slide.cur .eyebrow,.slide.cur h1,.slide.cur p,.slide.cur .price,.slide.cur .btns{animation:sIn .8s both}
+.slide.cur h1{animation-delay:.08s}.slide.cur p{animation-delay:.16s}.slide.cur .price{animation-delay:.24s}.slide.cur .btns{animation-delay:.32s}
+.slide.cur .art{animation:artIn 1s both .1s}
+@keyframes sIn{from{opacity:0;transform:translateY(24px)}}
+@keyframes artIn{from{opacity:0;transform:perspective(900px) rotateY(-25deg) translateX(40px)}}
+.hnav{position:absolute;bottom:24px;left:56px;display:flex;gap:10px;align-items:center;z-index:3}
+.hnav .d{width:10px;height:10px;border-radius:99px;background:#ffffff55;transition:all .4s}.hnav .d.on{width:34px;background:#fff}
+.harr{position:absolute;bottom:18px;right:24px;display:flex;gap:8px;z-index:3}
+.harr button{width:46px;height:46px;border-radius:50%;background:#ffffff1a;border:1px solid #ffffff33;color:#fff;font-size:20px;transition:.2s}.harr button:hover{background:#fff;color:var(--navy)}
+.hbar{position:absolute;left:0;bottom:0;height:3px;background:var(--sky);z-index:3;width:0}
+.hbar.run{animation:hb 5s linear}@keyframes hb{to{width:100%}}
+
+/* 3D showroom */
+.show3d{margin-top:56px;border-radius:28px;background:radial-gradient(900px 420px at 50% 0%,#1f6feb55,transparent),linear-gradient(160deg,#0b1b33,#13294b);color:#fff;padding:40px 24px 30px;overflow:hidden;position:relative}
+.show3d .sh h2{color:#fff}.show3d .sh p{color:#cbd5e1}
+.stage{height:360px;perspective:1300px;position:relative;cursor:grab;touch-action:pan-y;user-select:none}
+.stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:40px;width:220px;height:250px;margin-left:-110px;transform-style:preserve-3d}
+.ring a{position:absolute;inset:0;background:#ffffff12;border:1px solid #ffffff2a;border-radius:22px;overflow:hidden;backdrop-filter:blur(4px);display:flex;flex-direction:column;backface-visibility:hidden;transition:border-color .3s}
+.ring a:hover{border-color:var(--sky)}
+.ring a .im{flex:1;background:#fff;border-radius:20px 20px 0 0}
+.ring a .tx{padding:10px 14px;font-size:13px}.ring a .tx b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ring a .tx span{color:var(--sky);font-weight:700}
+.floor3d{position:absolute;left:50%;bottom:6px;width:640px;height:90px;margin-left:-320px;background:radial-gradient(closest-side,#5cc8ff40,transparent);transform:rotateX(70deg)}
+.hint3d{text-align:center;color:#94a3b8;font-size:12.5px;margin-top:6px}
+.deptchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.deptchips button{padding:7px 14px;border-radius:99px;border:1px solid #ffffff33;color:#fff;font-weight:700;font-size:13px;transition:.2s}
+.deptchips button.on,.deptchips button:hover{background:#fff;color:var(--navy)}
+@media(max-width:600px){.stage{height:300px}.ring{width:160px;height:200px;margin-left:-80px}}
+
+/* flash deals */
+.flash{margin-top:40px;border-radius:26px;background:linear-gradient(120deg,#fff1f2,#fff7ed);border:1px solid #fed7aa;padding:24px 22px 10px}
+.flash .fh{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.flash h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.bolt{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;animation:boltPulse 1.6s infinite}
+@keyframes boltPulse{50%{transform:scale(1.1) rotate(-8deg);box-shadow:0 0 0 8px #f9731622}}
+.cd{display:flex;gap:6px;align-items:center;font-weight:700;color:#9a3412;font-size:13px}
+.cd b{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:12px;background:#0b1b33;color:#fff;font-size:18px;perspective:200px}
+.cd b.flip{animation:flip .5s}@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+.flash .more{margin-left:auto;font-weight:800;color:#c2410c}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.rail .pc{flex:0 0 260px;scroll-snap-align:start}
+.sold{font-size:12px;color:#9a3412;font-weight:700;margin-top:-2px}.soldbar{height:6px;border-radius:9px;background:#fde4d0;overflow:hidden}.soldbar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#ef4444);border-radius:9px}
+.railnav{display:flex;gap:8px}.railnav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;transition:.2s}.railnav button:hover{background:var(--navy);color:#fff}
+
+/* promo banners */
+.promos{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-top:22px}
+.promo{border-radius:24px;overflow:hidden;position:relative;min-height:230px;padding:24px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.promo h3{font-size:22px;line-height:1.15;letter-spacing:-.02em;max-width:220px}.promo p{font-size:13.5px;opacity:.85;max-width:200px;margin-top:6px}
+.promo .go{align-self:start;background:#fff;color:#0b1b33;font-weight:800;font-size:13px;border-radius:99px;padding:8px 16px}
+.promo .pa{position:absolute;right:-10px;bottom:-6px;width:62%;z-index:-1;filter:drop-shadow(0 20px 30px #0005)}
+.promo .pa svg rect:first-of-type{fill:transparent}
+.promo .tag{position:absolute;top:18px;right:18px;background:#ffffff26;border:1px solid #ffffff44;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:800}
+
+/* department rails */
+.drail .sh a{font-weight:800;color:var(--blue)}
+@media(max-width:900px){.promos{grid-template-columns:1fr}.rail .pc{flex-basis:220px}}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.tr{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;transition:transform .3s,box-shadow .3s}
+.tr:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.tr i{font-style:normal;width:46px;height:46px;border-radius:14px;background:#eef4ff;display:grid;place-items:center;font-size:22px;flex:0 0 46px}
+.tr b{display:block;font-size:14.5px}.tr span{font-size:12.5px;color:var(--muted)}
+
+/* categories */
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.ct{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,box-shadow .35s;display:block}
+.ct:hover{transform:translateY(-6px);box-shadow:var(--sh)}
+.ct .im{aspect-ratio:4/3;overflow:hidden}.ct .im svg{transition:transform .6s}.ct:hover .im svg{transform:scale(1.08)}
+.ct .t{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14.5px}
+.ct .t span{font-size:12px;color:var(--muted);font-weight:600}
+.ct.on{outline:2.5px solid var(--blue)}
+
+/* listing */
+.layout{display:grid;grid-template-columns:270px 1fr;gap:24px}
+.filters{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;align-self:start;position:sticky;top:136px}
+.filters h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:20px 0 10px}.filters h4:first-of-type{margin-top:0}
+.ck{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;cursor:pointer}.ck input{width:17px;height:17px;accent-color:var(--blue)}
+.ck em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px;background:var(--bg);border-radius:6px;padding:0 7px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;transition:.2s}.tchip:hover{border-color:var(--blue)}
+.tchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.prices{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.fclear{margin-top:18px;width:100%;padding:11px;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-weight:700}
+.fcta{margin-top:16px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:16px;padding:16px;font-size:13.5px}
+.fcta b{display:block;font-size:15px;margin-bottom:4px}.fcta a{display:inline-block;margin-top:10px;color:var(--sky);font-weight:800}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 18px}
+.bar select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{background:#eef4ff;color:var(--blue);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}.pill button{font-weight:800}
+.hint{background:linear-gradient(90deg,#e7f0ff,#f4f9ff);border:1px solid #cfe0ff;color:var(--navy);border-radius:14px;padding:12px 16px;font-size:14px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.empty{padding:60px 20px;text-align:center;color:var(--muted);background:#fff;border-radius:20px;border:1.5px dashed var(--line);grid-column:1/-1}
+.mf{display:none}
+
+/* promo band */
+.band{margin-top:56px;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(120deg,#0b1b33,#1f4fa8);color:#fff}
+.band .tx{padding:44px}.band h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;line-height:1.15}.band p{color:#cbd5e1;margin:12px 0 22px}
+.band .im{min-height:260px}
+.steps{display:flex;gap:18px;margin-bottom:22px}.steps div{font-size:13px;color:#cbd5e1}.steps b{display:block;color:#fff;font-size:22px}
+
+@media(max-width:900px){
+  .slide{grid-template-columns:1fr;padding:34px 26px 80px}.slide .art{max-width:420px}.hnav{left:26px}
+  .trust{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}
+  .filters{position:fixed;inset:0 auto 0 0;width:300px;z-index:90;border-radius:0;overflow:auto;transform:translateX(-100%);transition:.35s}.filters.show{transform:none}
+  .mf{display:inline-flex}.band{grid-template-columns:1fr}
+}
+@media(max-width:600px){.slide{padding:26px 20px 76px;min-height:0}.slide .art{max-width:280px;transform:none}.slide p{font-size:14px}.cats-grid{grid-template-columns:1fr 1fr}.trust{grid-template-columns:1fr}.slide h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="slides" id="slides"></div>
+    <div class="hnav" id="hdots"></div>
+    <div class="harr"><button id="hp" aria-label="Previous">‹</button><button id="hn" aria-label="Next">›</button></div>
+    <div class="hbar" id="hbar"></div>
+  </section>
+
+  <section class="trust">
+    <div class="tr reveal"><i>🛠️</i><div><b>Free installation</b><span>On every inverter split</span></div></div>
+    <div class="tr reveal"><i>🚚</i><div><b>Fast delivery</b><span>Most cities in 1 to 3 days</span></div></div>
+    <div class="tr reveal"><i>🛡️</i><div><b>Long warranty</b><span>Up to 10 years on the compressor</span></div></div>
+    <div class="tr reveal"><i>💵</i><div><b>Pay on delivery</b><span>Or easy monthly plans</span></div></div>
+  </section>
+
+  <section class="flash reveal" id="flash">
+    <div class="fh"><h2><span class="bolt">⚡</span>Flash deals</h2><div class="cd">Ends in <b id="cdH">00</b>:<b id="cdM">00</b>:<b id="cdS">00</b></div>
+      <div class="railnav" style="margin-left:auto"><button data-rail="flashRail" data-d="-1" aria-label="Back">‹</button><button data-rail="flashRail" data-d="1" aria-label="More">›</button></div></div>
+    <div class="rail" id="flashRail"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh reveal"><div><h2>Shop by department</h2><p>Air conditioners, electronics, men, women and kids, all in one place.</p></div><a href="index.html">Need an AC? Size your room →</a></div>
+    <div class="cats-grid" id="catGrid"></div>
+    <div class="promos" id="promos"></div>
+  </section>
+
+  <section class="show3d reveal" id="show3d">
+    <div class="sh"><div><h2>3D showroom</h2><p>Drag to spin. Tap a product to open it.</p></div></div>
+    <div class="deptchips" id="s3chips"></div>
+    <div class="stage" id="stage"><div class="floor3d"></div><div class="ring" id="ring"></div></div>
+    <div class="hint3d">← drag →</div>
+  </section>
+
+  <div id="rails"></div>
+
+  <section class="sec" id="list">
+    <div class="sh"><div><h2 id="ltitle">All products</h2><p id="lsub">Prices include delivery to your door.</p></div></div>
+    <div class="layout">
+      <aside class="filters" id="filters">
+        <h4 id="fTypeH">Department</h4><div id="fType"></div>
+        <div id="fTonBox"><h4>Capacity</h4><div class="tchips" id="fTon"></div></div>
+        <h4>Budget · up to <span id="pVal"></span></h4><input type="range" id="fPrice" step="1"><div class="prices"><span id="pMin"></span><span id="pMax"></span></div>
+        <h4>More</h4>
+        <label class="ck" id="fInvBox"><input type="checkbox" id="fInv"> Inverter only</label>
+        <label class="ck"><input type="checkbox" id="fSale"> On sale</label>
+        <label class="ck"><input type="checkbox" id="fStock"> In stock</label>
+        <button class="fclear" id="fReset">Clear all filters</button>
+        <div class="fcta"><b>Which size do I need?</b>Answer 6 quick questions and we pick the tonnage for you.<br><a href="index.html">Open calculator →</a></div>
+      </aside>
+      <div>
+        <div class="hint" id="hint" hidden></div>
+        <div class="bar">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn out mf" id="mf" style="padding:8px 14px">☰ Filters</button><b id="count"></b><div class="pills" id="pills"></div></div>
+          <select id="sort"><option value="pop">Most popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="save">Biggest discount</option><option value="ton">Capacity</option></select>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reveal">
+    <div class="tx"><h2>Free home survey before you buy</h2><p>A technician checks your room, wiring and outdoor space, then recommends the right size. No charge, no obligation.</p>
+      <div class="steps"><div><b>1</b>Book a time</div><div><b>2</b>We visit</div><div><b>3</b>Install same week</div></div>
+      <button class="btn light" onclick="Store.toast('✓ Survey request sent (demo)')">Book a free survey</button></div>
+    <div class="im" id="bandArt"></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+Store.chrome(params.get('dept')||DEPT_OF[params.get('type')]||'all');
+/* while ACs are switched off, swap the AC-only parts of this page */
+if(DB.hideAC){
+  document.querySelector('.trust').innerHTML=[['🚚','Fast delivery','Most cities in 1 to 3 days'],['✅','100% genuine','Sealed, original products'],['↩️','Easy returns','7 days if it arrives damaged'],['💵','Pay on delivery','Or easy monthly plans']].map(t=>`<div class="tr reveal"><i>${t[0]}</i><div><b>${t[1]}</b><span>${t[2]}</span></div></div>`).join('');
+  document.querySelectorAll('a[href^="index.html"],.fcta,.band').forEach(el=>el.style.display='none');
+  document.querySelector('.sec .sh p').textContent='Electronics, men, women and kids, all in one place.';
+}
+const {$,$$,esc}=Store, M=n=>DB.money(n);
+document.title='Shop · '+DB.settings().name;
+
+/* ---------- hero slider ---------- */
+const HERO=[
+  {id:'p2',eye:'BEST SELLER',h:'Cool your lounge <span>for less</span>',p:'Our most popular 1.5 ton inverter split. Whisper quiet, Wi-Fi control and free installation.',g:'radial-gradient(600px 400px at 85% 20%,#1f6feb88,transparent),linear-gradient(120deg,#0b1b33,#13294b)'},
+  {id:'p5',eye:'BIG ROOMS',h:'Serious power for <span>halls &amp; majlis</span>',p:'Floor standing 3 ton with a wide 3D airflow that reaches every corner.',g:'radial-gradient(600px 400px at 85% 20%,#14b8a688,transparent),linear-gradient(120deg,#052e2b,#0f3d3a)'},
+  {id:'e1',eye:'NEW IN ELECTRONICS',h:'The new iPhone 17 Pro <span>is here</span>',p:'Apple A19 Pro, 5G and a pro camera. Free delivery and easy monthly plans.',g:'radial-gradient(600px 400px at 85% 20%,#6366f188,transparent),linear-gradient(120deg,#111337,#1e1b4b)'},
+  {id:'w1',eye:'WOMEN & BEAUTY',h:'Salon hair <span>at home</span>',p:'Hair dryers, straighteners and epilators from Philips, Braun and Panasonic.',g:'radial-gradient(600px 400px at 85% 20%,#db277788,transparent),linear-gradient(120deg,#3b0a24,#500724)'},
+  {id:'k1',eye:'KIDS',h:'Build it with <span>LEGO</span>',p:'LEGO sets and school bags for every age.',g:'radial-gradient(600px 400px at 85% 20%,#f59e0b88,transparent),linear-gradient(120deg,#3a1d05,#451a03)'},
+  {id:'p7',eye:'BUDGET PICK',h:'Simple, strong, <span>easy to fit</span>',p:'A window unit that cools a bedroom fast and costs less up front.',g:'radial-gradient(600px 400px at 85% 20%,#9333ea88,transparent),linear-gradient(120deg,#1e0b3a,#2e1065)'},
+];
+function drawHero(){
+  for(let i=HERO.length-1;i>=0;i--)if(!DB.product(HERO[i].id))HERO.splice(i,1);
+  $('#slides').innerHTML=HERO.map((h,i)=>{const p=DB.product(h.id);if(!p)return'';
+    return `<div class="slide" style="--g:${h.g}"><div><span class="eyebrow">${h.eye}</span><h1>${h.h}</h1><p>${h.p}</p>
+    <div class="price"><b>${M(p.price)}</b>${p.oldPrice>p.price?`<s>${M(p.oldPrice)}</s>`:''}</div>
+    <div class="btns" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn light" data-add="${p.id}" ${p.stock?'':'disabled'}>Add to cart</button><a class="btn" style="border:1.5px solid #ffffff55" href="product.html?id=${p.id}">View details</a></div></div>
+    <a class="art" href="product.html?id=${p.id}">${productPic(p,'100%')}</a></div>`}).join('');
+  $('#hdots').innerHTML=HERO.map((_,i)=>`<button class="d" aria-label="Slide ${i+1}"></button>`).join('');
+}
+let hi=0,ht;
+function hgo(i){hi=(i+HERO.length)%HERO.length;$('#slides').style.transform=`translateX(-${hi*100}%)`;
+  $$('.slide').forEach((s,k)=>s.classList.toggle('cur',k===hi));$$('#hdots .d').forEach((d,k)=>d.classList.toggle('on',k===hi));
+  const b=$('#hbar');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');clearTimeout(ht);ht=setTimeout(()=>hgo(hi+1),5000)}
+drawHero();hgo(0);
+$('#hn').onclick=()=>hgo(hi+1);$('#hp').onclick=()=>hgo(hi-1);
+$('#hdots').onclick=e=>{const d=e.target.closest('.d');if(d)hgo([...d.parentNode.children].indexOf(d))};
+$('#hero').onmouseenter=()=>{clearTimeout(ht);$('#hbar').style.animationPlayState='paused'};
+$('#hero').onmouseleave=()=>{$('#hbar').style.animationPlayState='';hgo(hi)};
+let sx=null;$('#hero').addEventListener('pointerdown',e=>sx=e.clientX);$('#hero').addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>50)hgo(hi+(e.clientX<sx?1:-1));sx=null});
+
+/* ---------- categories ---------- */
+function drawCats(){const ps=DB.products();
+  $('#catGrid').innerHTML=Object.entries(DB.DEPTS).map(([k,v],i)=>`<a class="ct reveal ${F.dept===k?'on':''}" style="transition-delay:${i*60}ms" href="#list" data-cat="${k}"><div class="im">${productArt(v.art,'100%',{anim:false})}</div><div class="t">${v.icon} ${v.label}<span>${ps.filter(p=>DEPT_OF[p.type]===k).length} items</span></div></a>`).join('');
+  $$('#catGrid .reveal').forEach(el=>Store._io.observe(el));}
+function setDept(k){F.dept=k||'';F.types=new Set();F.ton=null;F.inv=false;$('#fInv').checked=false;F.max=0;buildFilters();render();drawCats();
+  $$('.cats a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===(k?'shop.html?dept='+k:'shop.html')));history.replaceState(null,'',k?'shop.html?dept='+k:'shop.html')}
+$('#catGrid').addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(!c)return;setDept(c.dataset.cat)});
+
+/* ---------- 3D showroom: a ring of products that spins in 3D ---------- */
+const S3={dept:'',angle:0,vel:.12,drag:null,items:[]};
+function drawRing(){
+  const ps=DB.products().filter(p=>p.stock>0&&(!S3.dept||DEPT_OF[p.type]===S3.dept)).sort((a,b)=>(b.rating||0)-(a.rating||0));
+  const pick=S3.dept?ps.slice(0,10):Object.keys(DB.DEPTS).flatMap(d=>ps.filter(p=>DEPT_OF[p.type]===d).slice(0,2));
+  S3.items=pick;const n=Math.max(pick.length,1),w=$('#ring').offsetWidth||220,r=Math.max(260,Math.round(w/2/Math.tan(Math.PI/n))+40);S3.r=r;
+  $('#ring').innerHTML=pick.map((p,i)=>`<a href="product.html?id=${p.id}" style="transform:rotateY(${i*360/n}deg) translateZ(${r}px)" draggable="false"><div class="im">${productPic(p,'100%')}</div><div class="tx"><b>${esc(p.name)}</b><span>${M(p.price)}</span></div></a>`).join('');
+  $('#s3chips').innerHTML=`<button class="${S3.dept?'':'on'}" data-d="">All</button>`+Object.entries(DB.DEPTS).map(([k,v])=>`<button class="${S3.dept===k?'on':''}" data-d="${k}">${v.icon} ${v.short}</button>`).join('');
+}
+$('#s3chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;S3.dept=b.dataset.d;drawRing()};
+(function spin(){if(!S3.drag){S3.angle+=S3.vel;S3.vel+=(.12-S3.vel)*.02}
+  $('#ring').style.transform=`translateZ(-${S3.r||300}px) rotateX(-6deg) rotateY(${S3.angle}deg)`;requestAnimationFrame(spin)})();
+const stage=$('#stage');let moved=0;
+stage.addEventListener('pointerdown',e=>{S3.drag={x:e.clientX,a:S3.angle,last:S3.angle};moved=0});
+addEventListener('pointermove',e=>{if(!S3.drag)return;const dx=e.clientX-S3.drag.x;moved=Math.max(moved,Math.abs(dx));const a=S3.drag.a+dx*.35;S3.vel=a-S3.drag.last;S3.drag.last=a;S3.angle=a});
+addEventListener('pointerup',()=>{if(S3.drag){S3.vel=Math.max(-6,Math.min(6,S3.vel));S3.drag=null}});
+stage.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+
+/* ---------- filters ---------- */
+const F={dept:params.get('dept')||DEPT_OF[params.get('type')]||(params.get('ton')?'ac':''),types:new Set(params.get('type')?[params.get('type')]:[]),ton:params.get('ton')?+params.get('ton'):null,max:0,inv:false,sale:params.get('sale')==='1',stock:false,q:(params.get('q')||'').toLowerCase(),sort:'pop',wish:params.get('wish')==='1'};
+function buildFilters(){
+  const all=DB.products(),ps=all.filter(p=>!F.dept||DEPT_OF[p.type]===F.dept),top=Math.max(...ps.map(p=>p.price),10),stepP=top>2000?500:top>500?100:10,maxP=Math.ceil(top/stepP)*stepP,minP=0;
+  $('#fTypeH').textContent=F.dept?DB.DEPTS[F.dept].label:'Department';
+  $('#fType').innerHTML=F.dept
+    ?`<label class="ck" style="color:var(--blue);font-weight:700"><input type="checkbox" data-back checked> All departments ←</label>`+Object.entries(DB.DEPTS[F.dept].types).map(([k,v])=>`<label class="ck"><input type="checkbox" value="${k}" ${F.types.has(k)?'checked':''}> ${v}<em>${ps.filter(p=>p.type===k).length}</em></label>`).join('')
+    :Object.entries(DB.DEPTS).map(([k,v])=>`<label class="ck"><input type="checkbox" data-dept="${k}"> ${v.icon} ${v.label}<em>${all.filter(p=>DEPT_OF[p.type]===k).length}</em></label>`).join('');
+  $('#fTonBox').style.display=$('#fInvBox').style.display=F.dept==='ac'?'':'none';$('.fcta').hidden=!!F.dept&&F.dept!=='ac';
+  const tons=[...new Set(ps.filter(p=>DB.isAC(p)).map(p=>p.ton))].sort((a,b)=>a-b);
+  $('#fTon').innerHTML=tons.map(t=>`<button class="tchip ${F.ton===t?'on':''}" data-t="${t}">${t} ton</button>`).join('');
+  const r=$('#fPrice');r.min=minP;r.max=maxP;if(!F.max||F.max>maxP)F.max=maxP;r.value=F.max;$('#pVal').textContent=M(F.max);$('#pMin').textContent=M(minP);$('#pMax').textContent=M(maxP);
+  $('#fSale').checked=F.sale;
+}
+const syncChecks=()=>$$('#fType input').forEach(i=>i.checked=F.types.has(i.value));
+$('#fType').addEventListener('change',e=>{const t=e.target;if(t.dataset.dept)return setDept(t.dataset.dept);if('back' in t.dataset)return setDept('');t.checked?F.types.add(t.value):F.types.delete(t.value);render();drawCats()});
+$('#fTon').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;F.ton=F.ton===+b.dataset.t?null:+b.dataset.t;$$('#fTon .tchip').forEach(c=>c.classList.toggle('on',+c.dataset.t===F.ton));render()});
+$('#fPrice').oninput=e=>{F.max=+e.target.value;$('#pVal').textContent=M(F.max);render()};
+$('#fInv').onchange=e=>{F.inv=e.target.checked;render()};$('#fSale').onchange=e=>{F.sale=e.target.checked;render()};$('#fStock').onchange=e=>{F.stock=e.target.checked;render()};
+$('#sort').onchange=e=>{F.sort=e.target.value;render()};
+$('#fReset').onclick=clearAll;
+function clearAll(){Object.assign(F,{dept:'',types:new Set(),ton:null,max:0,inv:false,sale:false,stock:false,q:'',wish:false});$('#hq').value='';$('#fInv').checked=$('#fStock').checked=false;history.replaceState(null,'','shop.html');$$('.cats a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='shop.html'));buildFilters();render();drawCats()}
+$('#mf').onclick=()=>{$('#filters').classList.add('show');$('#veil').classList.add('show')};
+document.addEventListener('store-close',()=>$('#filters').classList.remove('show'));
+$('#hq').addEventListener('input',e=>{F.q=e.target.value.toLowerCase();render()});
+$('#hq').form.addEventListener('submit',e=>{e.preventDefault();document.getElementById('list').scrollIntoView()});
+
+function render(){
+  const wish=DB.wish();
+  let ps=DB.products().filter(p=>(!F.dept||DEPT_OF[p.type]===F.dept)&&(!F.types.size||F.types.has(p.type))&&(F.ton==null||p.ton===F.ton)&&p.price<=F.max&&(!F.inv||p.inverter)&&(!F.sale||p.oldPrice>p.price)&&(!F.stock||p.stock>0)&&(!F.wish||wish.includes(p.id))
+    &&(!F.q||(p.name+' '+DB.TYPES[p.type]+' '+DB.DEPTS[DEPT_OF[p.type]||'ac'].label+' '+(DB.isAC(p)?p.ton+' ton ac air conditioner ':'')+(p.inverter?'inverter ':'')+(p.features||[]).join(' ')).toLowerCase().includes(F.q)));
+  const disc=p=>p.oldPrice>p.price?1-p.price/p.oldPrice:0;
+  ps.sort({pop:(a,b)=>(b.stock>0)-(a.stock>0)||(b.rating||0)-(a.rating||0),low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,save:(a,b)=>disc(b)-disc(a),ton:(a,b)=>a.ton-b.ton}[F.sort]);
+  $('#count').textContent=ps.length+(ps.length===1?' product':' products');
+  $('#grid').innerHTML=ps.length?ps.map(Store.card).join(''):`<div class="empty"><div style="font-size:42px">🔍</div><b>Nothing matches these filters</b><p>Try a different size or budget.</p><button class="btn out" style="margin-top:14px" onclick="clearAll()">Clear filters</button></div>`;
+  // pills
+  const pills=[];if(F.dept)pills.push([DB.DEPTS[F.dept].label,()=>{F.dept='';F.types=new Set();F.ton=null;F.max=0;buildFilters()}]);F.types.forEach(t=>pills.push([DB.TYPES[t],()=>F.types.delete(t)]));
+  if(F.ton!=null)pills.push([F.ton+' ton',()=>F.ton=null]);if(F.inv)pills.push(['Inverter',()=>{F.inv=false;$('#fInv').checked=false}]);
+  if(F.sale)pills.push(['On sale',()=>{F.sale=false;$('#fSale').checked=false}]);if(F.stock)pills.push(['In stock',()=>{F.stock=false;$('#fStock').checked=false}]);
+  if(F.q)pills.push(['“'+F.q+'”',()=>{F.q='';$('#hq').value=''}]);if(F.wish)pills.push(['Wishlist',()=>F.wish=false]);
+  $('#pills').innerHTML=pills.map((p,i)=>`<span class="pill">${esc(p[0])}<button data-pill="${i}" aria-label="remove">×</button></span>`).join('');
+  $('#pills').onclick=e=>{const b=e.target.closest('[data-pill]');if(b){pills[+b.dataset.pill][1]();syncChecks();$$('#fTon .tchip').forEach(c=>c.classList.toggle('on',+c.dataset.t===F.ton));render();drawCats()}};
+  $('#ltitle').textContent=F.wish?'Your wishlist':F.sale&&!F.types.size&&!F.dept?'Deals and discounts':F.types.size===1?DB.TYPES[[...F.types][0]]:F.dept?DB.DEPTS[F.dept].label:'All products';
+  const h=$('#hint');if(F.ton!=null&&params.get('ton')&&+params.get('ton')===F.ton){h.hidden=false;h.innerHTML=`❄ <span>Showing <b>${F.ton} ton</b> units, matched to your calculator result. <a href="index.html" style="color:var(--blue);font-weight:700">Change room details</a></span>`}else h.hidden=true;
+}
+document.addEventListener('order-placed',()=>{buildFilters();render()});
+addEventListener('storage',()=>{buildFilters();render();drawCats()});
+addEventListener('db-change',()=>{if(F.wish)render()});
+$('#bandArt').innerHTML=productArt('split','100%',{view:'outdoor',fit:'slice'});
+/* ---------- flash deals with a countdown to midnight ---------- */
+function drawFlash(){
+  const ps=DB.products().filter(p=>p.oldPrice>p.price&&p.stock>0).sort((a,b)=>(1-b.price/b.oldPrice)-(1-a.price/a.oldPrice)).slice(0,12);
+  $('#flash').hidden=!ps.length;
+  $('#flashRail').innerHTML=ps.map((p,i)=>{const sold=40+((p.id.charCodeAt(p.id.length-1)*13)%55);
+    return Store.card(p,i).replace('<button class="addbtn"',`<div class="sold">🔥 ${sold}% sold</div><div class="soldbar"><i style="width:${sold}%"></i></div><button class="addbtn"`)}).join('');
+}
+function tick(){const now=new Date(),end=new Date(now);end.setHours(24,0,0,0);let s=Math.max(0,Math.floor((end-now)/1000));
+  [['#cdH',Math.floor(s/3600)],['#cdM',Math.floor(s%3600/60)],['#cdS',s%60]].forEach(([id,v])=>{const el=$(id),t=String(v).padStart(2,'0');if(el.textContent!==t){el.textContent=t;el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}})}
+tick();setInterval(tick,1000);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rail]');if(b)document.getElementById(b.dataset.rail).scrollBy({left:+b.dataset.d*560,behavior:'smooth'})});
+
+/* ---------- promo banners with 3D parallax art ---------- */
+const PROMOS=[
+  {dept:'electronics',art:'laptop',tag:'Up to 15% off',h:'Laptops and phones for every budget',p:'Easy monthly plans and fast delivery.',bg:'linear-gradient(135deg,#1e1b4b,#4338ca)'},
+  {dept:'women',art:'hairdryer',tag:'New',h:'Beauty picks she will love',p:'Hair dryers, straighteners and epilators.',bg:'linear-gradient(135deg,#831843,#db2777)'},
+  {dept:'kids',art:'blocks',tag:'Gifts',h:'Toys that make them smile',p:'LEGO sets and school bags.',bg:'linear-gradient(135deg,#9a3412,#f59e0b)'},
+];
+$('#promos').innerHTML=PROMOS.map((b,i)=>`<a class="promo reveal" data-scene style="background:${b.bg};transition-delay:${i*80}ms" href="shop.html?dept=${b.dept}"><span class="tag">${b.tag}</span><div><h3>${b.h}</h3><p>${b.p}</p></div><span class="go">Shop now →</span><span class="pa" data-depth="${.5+i*.15}">${productArt(b.art,'100%')}</span></a>`).join('');
+$$('#promos .reveal').forEach(el=>Store._io.observe(el));
+
+/* ---------- a product rail for each department ---------- */
+function drawRails(){
+  $('#rails').innerHTML=['electronics','women','men','kids'].map(k=>{const d=DB.DEPTS[k],ps=DB.products().filter(p=>DB.dept(p)===k).sort((a,b)=>(b.stock>0)-(a.stock>0)||(b.rating||0)-(a.rating||0));
+    if(!ps.length)return'';
+    return `<section class="sec drail reveal"><div class="sh"><div><h2>${d.icon} Top in ${d.label}</h2><p>${ps.length} products</p></div><div style="display:flex;gap:14px;align-items:center"><a href="shop.html?dept=${k}" data-gotodept="${k}">See all →</a><div class="railnav"><button data-rail="rail-${k}" data-d="-1">‹</button><button data-rail="rail-${k}" data-d="1">›</button></div></div></div><div class="rail" id="rail-${k}">${ps.slice(0,10).map(Store.card).join('')}</div></section>`}).join('');
+  $$('#rails .reveal').forEach(el=>Store._io.observe(el));
+}
+document.addEventListener('order-placed',()=>{drawFlash();drawRails()});
+
+buildFilters();render();drawCats();drawRing();drawFlash();drawRails();
+if(params.get('ton')||params.get('type')||params.get('dept')||params.get('q')||params.get('wish')||params.get('sale'))setTimeout(()=>$('#list').scrollIntoView({behavior:'smooth'}),400);
+</script>
+</body>
+</html>

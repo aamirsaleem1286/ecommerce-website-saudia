@@ -1,0 +1,34 @@
+/* Shared 3D effects for every page (loaded after each page's own styles). */
+
+/* sections rise in with a slight 3D swing */
+.reveal{opacity:0;transform:perspective(1100px) translateY(38px) rotateX(14deg);transform-origin:50% 100%;transition-property:opacity,transform;transition-duration:.9s;transition-timing-function:cubic-bezier(.2,.8,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* anything that tilts toward the pointer */
+.fx-tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.fx-tilt.fx-on{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-4px);transition:transform .1s linear,box-shadow .35s;box-shadow:0 22px 44px #0b1b3322}
+.fx-tilt .fx-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--gx,50%) var(--gy,50%),#ffffff66,transparent 45%);mix-blend-mode:soft-light;z-index:5}
+.fx-tilt.fx-on .fx-glare{opacity:1}
+.reveal.fx-tilt:not(.fx-on){transition:opacity .9s cubic-bezier(.2,.8,.3,1),transform .9s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+
+/* parallax layers move with the pointer */
+[data-depth]{transition:transform .25s ease-out;will-change:transform}
+
+/* gentle floating */
+.fx-float{animation:fxFloat 5s ease-in-out infinite}
+@keyframes fxFloat{0%,100%{transform:translateY(0) rotateZ(0)}50%{transform:translateY(-12px) rotateZ(.6deg)}}
+
+/* back to top */
+.fx-top{position:fixed;left:22px;bottom:24px;width:46px;height:46px;border-radius:50%;background:#0b1b33;color:#fff;font-size:20px;display:grid;place-items:center;z-index:60;box-shadow:0 12px 26px #0b1b3340;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:.35s;border:0;cursor:pointer}
+.fx-top.show{opacity:1;transform:none;pointer-events:auto}
+.fx-top:hover{background:#1f6feb}
+
+/* reading progress line at the very top */
+.fx-progress{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#1f6feb,#5cc8ff);z-index:200}
+
+@media (prefers-reduced-motion: reduce){
+  .reveal{transform:none;transition:opacity .4s}.fx-tilt.fx-on{transform:none}.fx-float{animation:none}[data-depth]{transform:none!important}
+}
+
+/* no sideways page scroll from 3D overflow */
+html,body{overflow-x:clip}
