@@ -74,7 +74,7 @@ const Store = (() => {
     const show = k => {
       const d = DB.DEPTS[k], ps = DB.products().filter(p => DB.dept(p) === k);
       const top = ps.filter(p => p.stock > 0).sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
-      inner.innerHTML = `<div class="mega-cats">${Object.entries(d.types).map(([tk, tl]) => `<a href="shop.html?type=${tk}" class="mc"><span class="mi">${productArt(tk, 56, { anim: false, fit: 'slice' })}</span><span><b>${tl}</b><small>${ps.filter(p => p.type === tk).length} items</small></span></a>`).join('')}</div>
+      inner.innerHTML = `<div class="mega-cats">${Object.entries(d.types).map(([tk, tl]) => `<a href="shop.html?type=${tk}" class="mc"><span class="mi">${typePic(tk, 56, { anim: false, fit: 'slice' })}</span><span><b>${tl}</b><small>${ps.filter(p => p.type === tk).length} items</small></span></a>`).join('')}</div>
         ${top ? `<a class="mega-top" href="product.html?id=${top.id}"><span class="mt-art">${productPic(top, '100%')}</span><small>Top pick in ${d.label}</small><b>${esc(top.name)}</b><span>${M(top.price)}</span></a>` : ''}
         <a class="mega-all" href="shop.html?dept=${k}">See all ${d.label} →</a>`;
       box.classList.add('show');

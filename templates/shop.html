@@ -72,6 +72,7 @@
 .promo .go{align-self:start;background:#fff;color:#0b1b33;font-weight:800;font-size:13px;border-radius:99px;padding:8px 16px}
 .promo .pa{position:absolute;right:-10px;bottom:-6px;width:62%;z-index:-1;filter:drop-shadow(0 20px 30px #0005)}
 .promo .pa svg rect:first-of-type{fill:transparent}
+.promo .pa:has(img){width:42%;right:16px;bottom:16px}.promo .pa img{height:118px!important;border-radius:16px}
 .promo .tag{position:absolute;top:18px;right:18px;background:#ffffff26;border:1px solid #ffffff44;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:800}
 
 /* department rails */
@@ -246,7 +247,7 @@ let sx=null;$('#hero').addEventListener('pointerdown',e=>sx=e.clientX);$('#hero'
 
 /* ---------- categories ---------- */
 function drawCats(){const ps=DB.products();
-  $('#catGrid').innerHTML=Object.entries(DB.DEPTS).map(([k,v],i)=>`<a class="ct reveal ${F.dept===k?'on':''}" style="transition-delay:${i*60}ms" href="#list" data-cat="${k}"><div class="im">${productArt(v.art,'100%',{anim:false})}</div><div class="t">${v.icon} ${v.label}<span>${ps.filter(p=>DEPT_OF[p.type]===k).length} items</span></div></a>`).join('');
+  $('#catGrid').innerHTML=Object.entries(DB.DEPTS).map(([k,v],i)=>`<a class="ct reveal ${F.dept===k?'on':''}" style="transition-delay:${i*60}ms" href="#list" data-cat="${k}"><div class="im">${typePic(v.art,'100%',{anim:false})}</div><div class="t">${v.icon} ${v.label}<span>${ps.filter(p=>DEPT_OF[p.type]===k).length} items</span></div></a>`).join('');
   $$('#catGrid .reveal').forEach(el=>Store._io.observe(el));}
 function setDept(k){F.dept=k||'';F.types=new Set();F.ton=null;F.inv=false;$('#fInv').checked=false;F.max=0;buildFilters();render();drawCats();
   $$('.cats a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===(k?'shop.html?dept='+k:'shop.html')));history.replaceState(null,'',k?'shop.html?dept='+k:'shop.html')}
@@ -337,7 +338,7 @@ const PROMOS=[
   {dept:'women',art:'hairdryer',tag:'New',h:'Beauty picks she will love',p:'Hair dryers, straighteners and epilators.',bg:'linear-gradient(135deg,#831843,#db2777)'},
   {dept:'kids',art:'blocks',tag:'Gifts',h:'Toys that make them smile',p:'LEGO sets and school bags.',bg:'linear-gradient(135deg,#9a3412,#f59e0b)'},
 ];
-$('#promos').innerHTML=PROMOS.map((b,i)=>`<a class="promo reveal" data-scene style="background:${b.bg};transition-delay:${i*80}ms" href="shop.html?dept=${b.dept}"><span class="tag">${b.tag}</span><div><h3>${b.h}</h3><p>${b.p}</p></div><span class="go">Shop now →</span><span class="pa" data-depth="${.5+i*.15}">${productArt(b.art,'100%')}</span></a>`).join('');
+$('#promos').innerHTML=PROMOS.map((b,i)=>`<a class="promo reveal" data-scene style="background:${b.bg};transition-delay:${i*80}ms" href="shop.html?dept=${b.dept}"><span class="tag">${b.tag}</span><div><h3>${b.h}</h3><p>${b.p}</p></div><span class="go">Shop now →</span><span class="pa" data-depth="${.5+i*.15}">${typePic(b.art,'100%')}</span></a>`).join('');
 $$('#promos .reveal').forEach(el=>Store._io.observe(el));
 
 /* ---------- a product rail for each department ---------- */

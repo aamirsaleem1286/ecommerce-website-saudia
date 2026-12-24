@@ -212,6 +212,11 @@ function productPic(p, size = 150, opt = {}) {
   const src = String(p.image).replace(/"/g, '&quot;'), alt = String(p.name || '').replace(/["<>&]/g, '');
   return `<img class="pphoto" src="${src}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" draggable="false" style="width:${s};height:${s};object-fit:${opt.fit === 'slice' ? 'cover' : 'contain'};background:#fff;display:block">`;
 }
+// A picture for a product type (department tiles, banners, menus): a real product photo of that type when there is one.
+function typePic(type, size = 150, opt = {}) {
+  const p = DB.products().find(p => p.type === type && p.image);
+  return p ? productPic(p, size, opt) : productArt(type, size, opt);
+}
 function productArt(type, size = 150, opt = {}) {
   const u = 'a' + Math.random().toString(36).slice(2, 8), view = opt.view || 'front', anim = opt.anim !== false;
   const [t1, t2] = ART_TINT[type] || ART_TINT.portable;
