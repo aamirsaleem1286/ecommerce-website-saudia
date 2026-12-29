@@ -30,7 +30,7 @@ const Store = (() => {
     const tag = DB.hideAC ? 'Tech, beauty & more' : 'Cooling, tech & more', params = new URLSearchParams(location.search);
     document.body.insertAdjacentHTML('afterbegin', `
     <div class="topbar"><div class="wrap"><div class="tl"><span><i class="live"></i>Free delivery over ${M(S.freeShipOver)}</span><span>Cash on delivery or bank transfer</span></div>
-      <div class="tr2">${realPhone ? `<a href="tel:+${digits}">${esc(realPhone)}</a>` : ''}<a class="adm" href="admin.html">Admin</a></div></div></div>
+      <div class="tr2">${realPhone ? `<a href="tel:+${digits}">${esc(realPhone)}</a>` : ''}<a href="track.html">Track order</a><a class="adm" href="admin.html">Admin</a></div></div></div>
     <header id="hdr"><div class="wrap head">
       <button class="menu" data-allcat aria-label="Categories">${ico('menu')}</button>
       <a class="logo" href="shop.html">${FLAKE}<span>${esc(S.name)}<small>${tag}</small></span></a>
@@ -51,7 +51,7 @@ const Store = (() => {
     <footer><div class="wrap"><div class="fgrid">
       <div><div class="logo">${FLAKE}<span>${esc(S.name)}<small>${tag}</small></span></div><p style="margin-top:18px;max-width:330px">${DB.hideAC ? 'Electronics, fashion, beauty and toys' : 'Air conditioners, electronics, beauty and toys'} with fast delivery. Demo store with placeholder branding and sample products.</p></div>
       <div><h5>Shop</h5><ul>${Object.entries(DB.DEPTS).map(([k, v]) => `<li><a href="shop.html?dept=${k}">${v.label}</a></li>`).join('')}<li><a href="shop.html?sale=1">Deals</a></li></ul></div>
-      <div><h5>Help</h5><ul>${DB.hideAC ? '' : '<li><a href="index.html">AC size calculator</a></li><li><a href="#">Installation</a></li>'}<li><a href="shop.html#faq">FAQ, warranty and returns</a></li><li><a href="admin.html">Admin</a></li></ul></div>
+      <div><h5>Help</h5><ul>${DB.hideAC ? '' : '<li><a href="index.html">AC size calculator</a></li><li><a href="#">Installation</a></li>'}<li><a href="track.html">Track your order</a></li><li><a href="shop.html#faq">FAQ, warranty and returns</a></li><li><a href="admin.html">Admin</a></li></ul></div>
       <div><h5>Get deals first</h5><p>Seasonal offers, once a month.</p><form class="news" onsubmit="event.preventDefault();Store.toast('✓ Subscribed (demo)');this.reset()"><input type="email" required aria-label="Your email" placeholder="Your email"><button>Join</button></form>${realPhone ? `<p style="margin-top:14px">${esc(realPhone)}</p>` : ''}</div>
     </div><div class="copy"><span>© 2026 ${esc(S.name)} (demo)</span><span>Cash on delivery · Bank transfer</span></div></div></footer>
     <div class="fab" id="fab"><div class="fm" id="fabMenu"><button style="--n:3" data-up>${ico('up')}Back to top</button><a style="--n:2" href="shop.html?sale=1">${ico('tag')}Deals</a><a style="--n:1" href="shop.html#faq">${ico('chat')}FAQ</a><button style="--n:0" data-cart>${I.cart}My cart</button></div>
@@ -191,6 +191,12 @@ const Store = (() => {
       <div style="display:flex;gap:10px"><button class="btn pri" style="flex:1" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>Add to cart</button><a class="btn out" href="product.html?id=${p.id}">Details</a></div></div></div>`);
   }
 
+  // where to send a bank transfer; without details in admin settings, say what happens next
+  function bankBox(o) {
+    if (o.payment !== 'Bank transfer' || o.status !== 'Pending') return '';
+    return `<div class="summary" style="text-align:left;margin:0 auto 22px;max-width:440px"><b>Bank transfer</b><p style="white-space:pre-line;overflow-wrap:anywhere;margin-top:6px">${o.bank ? esc(o.bank) : 'We will give you the account details when we call.'}</p>${o.bank ? `<p style="color:var(--muted);font-size:13px;margin-top:6px">Send ${M(o.total)} and write ${o.id} as the reference.</p>` : ''}</div>`;
+  }
+
   function checkout() {
     const t = DB.cartTotals(), L = DB.cartLines(); $('#drawer').classList.remove('show');
     modal(`<form class="form" id="co"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Checkout</h3><button type="button" class="x" data-close>✕</button></div>
@@ -199,20 +205,21 @@ const Store = (() => {
       <div class="two"><label>City<input name="city" required></label><label>Area / block<input name="area"></label></div>
       <label>Full address<textarea name="address" rows="2" required></textarea></label>
       <div><div style="font-size:13px;font-weight:600;margin-bottom:6px">Payment</div><div class="pay"><label><input type="radio" name="pay" value="Cash on delivery" checked> 💵 Cash on delivery</label><label><input type="radio" name="pay" value="Bank transfer"> 🏦 Bank transfer</label></div></div>
-      <label>Notes (optional)<input name="notes" placeholder="Best time to install, floor number, etc."></label>
+      <label>Notes (optional)<input name="notes" placeholder="Best time to ${DB.hideAC ? 'deliver' : 'install'}, floor number, etc."></label>
+      <p id="coErr" role="alert" style="color:#b91c1c;font-size:14px;font-weight:600" hidden></p>
       <div class="row t"><span>Total to pay</span><span>${M(t.total)}</span></div><button class="btn pri">Place order</button></form>`);
     $('#co').onsubmit = async e => {
       e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), btn = e.target.querySelector('button.pri');
-      btn.disabled = true; btn.textContent = 'Placing order…';
+      btn.disabled = true; btn.textContent = 'Placing order…'; $('#coErr').hidden = true;
       let o;
       try { o = await DB.placeOrder({ name: d.name, phone: d.phone, city: d.city, address: [d.address, d.area].filter(Boolean).join(', '), notes: d.notes }, d.pay); }
-      catch (err) { btn.disabled = false; btn.textContent = 'Place order'; return toast(err.message); }
+      catch (err) { btn.disabled = false; btn.textContent = 'Place order'; $('#coErr').textContent = err.message; $('#coErr').hidden = false; return; }
       if (!o) return toast('Your cart is empty');
-      modal(`<div class="done"><div class="tick">✓</div><h3 style="font-size:24px">Order placed!</h3><p style="color:var(--muted);margin:10px auto 22px;max-width:440px">Order <b>${o.id}</b> for ${M(o.total)} is confirmed. We will call ${esc(o.customer.phone)} to set a delivery and installation time.</p><button class="btn pri" data-close>Continue shopping</button></div>`);
+      modal(`<div class="done"><div class="tick">✓</div><h3 style="font-size:24px">Order placed!</h3><p style="color:var(--muted);margin:10px auto 22px;max-width:440px">Order <b>${o.id}</b> for ${M(o.total)} is confirmed. We will call ${esc(o.customer.phone)} to set a delivery${DB.hideAC ? '' : ' and installation'} time.</p>${bankBox(o)}<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" href="track.html">Track this order</a><button class="btn out" data-close>Continue shopping</button></div></div>`);
       document.dispatchEvent(new Event('order-placed'));
     };
   }
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2000); }
 
-  return { chrome, card, add, quick, toast, modal, close, stars, energy, reviews, esc, brand, ico, I, $, $$ };
+  return { chrome, bankBox, card, add, quick, toast, modal, close, stars, energy, reviews, esc, brand, ico, I, $, $$ };
 })();

@@ -34,7 +34,10 @@ const DB = (() => {
     return j;
   }
   // drop cart lines for products that were removed, and keep quantities within stock
-  (() => { const c = read(K.cart, []), ok = c.filter(l => products.some(p => p.id === l.id)); if (ok.length !== c.length) localStorage.setItem(K.cart, JSON.stringify(ok)); })();
+  (() => {
+    const c = read(K.cart, []), ok = c.map(l => ({ ...l, qty: Math.min(l.qty, products.find(p => p.id === l.id)?.stock || 0) })).filter(l => l.qty > 0);
+    if (JSON.stringify(ok) !== JSON.stringify(c)) localStorage.setItem(K.cart, JSON.stringify(ok));
+  })();
 
   return {
     api,
@@ -68,15 +71,18 @@ const DB = (() => {
     },
 
     orders: () => orders.slice().sort((a, b) => b.date - a.date),
-    async refreshOrders() { orders = (await api('GET', '/api/admin/orders')).orders; return orders; },
+    async refreshOrders() { const j = await api('GET', '/api/admin/orders'); orders = j.orders; products = j.products; return orders; },
     // the server checks stock and works out prices; throws with a message the shopper can read
     async placeOrder(customer, payment) {
       const lines = this.cartLines(); if (!lines.length) return null;
       const { order } = await api('POST', '/api/orders', { customer, payment, lines: lines.map(l => ({ id: l.id, qty: l.qty })) });
       order.items.forEach(i => { const p = this.product(i.id); if (p) p.stock = Math.max(0, p.stock - i.qty); });
       write(K.cart, []);
+      // lets the tracking page open this order without asking again, in this tab only
+      try { sessionStorage.setItem('cn_last_order', JSON.stringify({ id: order.id, phone: customer.phone })); } catch {}
       return order;
     },
+    trackOrder: async (id, phone) => (await api('POST', '/api/orders/track', { id, phone })).order,
     async setOrderStatus(id, status) { await api('PATCH', '/api/admin/orders/' + encodeURIComponent(id), { status }); const x = orders.find(y => y.id === id); if (x) x.status = status; },
 
     settings: () => ({ name: 'CoolNest', currency: 'SAR', phone: '', freeShipOver: 0, shipping: 0, ...settings }),

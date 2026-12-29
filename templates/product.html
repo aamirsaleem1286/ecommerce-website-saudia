@@ -98,7 +98,7 @@ $('#page').innerHTML=`
     :sp.features.length?`<div class="keys">${sp.features.slice(0,3).map(f=>`<div class="key"><b style="font-size:15px">${esc(f)}</b><span>Highlight</span></div>`).join('')}</div>`:''}
     <div class="pbox">
       <div class="pbig"><b>${M(p.price)}</b>${off?`<s>${M(p.oldPrice)}</s><span class="saveb">Save ${M(p.oldPrice-p.price)}</span>`:''}</div>
-      <div class="emi2">or <b>${M(sp.emi)}/month</b> for 12 months · price includes delivery</div>
+      <div class="emi2">or <b>${M(sp.emi)}/month</b> for 12 months · ${(s=>!s.shipping||p.price>=s.freeShipOver?'free delivery':'delivery '+M(s.shipping))(DB.settings())}</div>
       <div class="stockline ${p.stock===0?'out':p.stock<5?'low':''}"><i></i>${p.stock===0?'Out of stock':p.stock<5?`Hurry, only ${p.stock} left`:'In stock, ready to ship'}</div>
       <div class="buy">
         <div class="qbig"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>

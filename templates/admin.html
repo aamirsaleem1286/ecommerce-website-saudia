@@ -66,6 +66,9 @@ select.sel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;backgr
 .mini{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.mini:last-child{border:0}
 .menu{display:none}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:40;width:240px;transform:translateX(-100%);transition:.3s}.side.show{transform:none}.menu{display:inline-block}.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:18px}}
+/* printing an open order prints only that order */
+.ponly{display:none}
+@media print{body:has(.modal.show) :is(.app,.veil,.toast,.noprint){display:none!important}.modal.show{position:static;transform:none;width:auto;max-height:none;overflow:visible;padding:0}.ponly{display:block}}
 </style>
 </head>
 <body>
@@ -113,12 +116,16 @@ $('#logout').onclick=async e=>{e.preventDefault();await DB.logout();location.has
 /* runs a save/delete on the server and shows any error */
 async function run(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(err){toast(err.message);if(!DB.loggedIn())setTimeout(()=>location.reload(),1500);return false}}
 
+/* number of waiting orders, beside the menu item */
+function badge(){const p=DB.orders().filter(o=>o.status==='Pending').length;$('#pend').textContent=p||'';$('#pend').style.display=p?'':'none'}
+let redraw=null; // redraws the open table without losing its search
+
 /* router */
 addEventListener('hashchange',route);
 function route(){
   const v=(location.hash.slice(1)||'dashboard'); $$('.side a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   $('#bname').textContent=DB.settings().name;
-  const p=DB.orders().filter(o=>o.status==='Pending').length; $('#pend').textContent=p||''; $('#pend').style.display=p?'':'none';
+  badge(); redraw=null;
   ($('#main').innerHTML=(VIEWS[v]||VIEWS.dashboard)()); AFTER[v]?.(); $('#side').classList.remove('show');
 }
 const head=(t,s,extra='')=>`<div class="top"><div><button class="btn ghost menu" onclick="document.getElementById('side').classList.add('show')">☰</button> <h2 style="display:inline">${t}</h2><p>${s}</p></div><div style="display:flex;gap:8px">${extra}</div></div>`;
@@ -172,6 +179,7 @@ settings(){
   <label>Phone<input class="in" name="phone" value="${esc(s.phone)}"></label>
   <label>Delivery charge<input class="in" type="number" name="shipping" value="${s.shipping}" min="0"></label>
   <label class="full">Free delivery over<input class="in" type="number" name="freeShipOver" value="${s.freeShipOver}" min="0"></label>
+  <label class="full">Bank details for bank transfers (shown to the customer after they order)<textarea class="in" name="bank" rows="3" maxlength="500" placeholder="Bank name, account name, IBAN">${esc(s.bank)}</textarea></label>
   <label class="ck full"><input type="checkbox" name="showAC" ${s.showAC?'checked':''}> Show air conditioners on the store (and the AC size calculator)</label>
   <div class="full" style="display:flex;gap:10px;justify-content:space-between"><button class="btn">Save settings</button><button type="button" class="btn red" id="reset">Reset demo data</button></div></form></div>`;
 }};
@@ -189,7 +197,7 @@ products(){
     <td>${DB.TYPES[p.type]||p.type}</td><td>${DB.isAC(p)?p.ton+' ton':'—'}</td><td>${M(p.price)}${p.oldPrice>p.price?`<br><s style="color:var(--muted);font-size:12px">${M(p.oldPrice)}</s>`:''}</td>
     <td class="stock ${p.stock===0?'out':p.stock<5?'low':''}">${p.stock}</td>
     <td style="white-space:nowrap"><button class="icon" data-ed="${p.id}">Edit</button><button class="icon del" data-del="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted)">No products</td></tr>'};
-  $('#ps').oninput=draw;$('#pt').onchange=draw;draw();
+  $('#ps').oninput=draw;$('#pt').onchange=draw;draw();redraw=draw;
   $('#addP').onclick=()=>editProduct();
   $('#pbody').onclick=e=>{const ed=e.target.closest('[data-ed]');if(ed)editProduct(DB.product(ed.dataset.ed));
     const d=e.target.closest('[data-del]');if(d){const p=DB.product(d.dataset.del);if(confirm(`Delete "${p.name}"? This cannot be undone.`)){run(()=>DB.deleteProduct(p.id),'Product deleted').then(draw)}}};
@@ -201,8 +209,8 @@ orders(){
     <td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td><b>${M(o.total)}</b></td><td>${o.payment}</td>
     <td><select class="sel" data-st="${o.id}">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
     <td><button class="icon" data-vo="${o.id}">View</button></td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--muted)">No orders</td></tr>'};
-  $('#os').oninput=draw;$('#of').onchange=draw;draw();
-  $('#obody').onchange=e=>{const s=e.target.closest('[data-st]');if(s){run(()=>DB.setOrderStatus(s.dataset.st,s.value),`${s.dataset.st} → ${s.value}`).then(()=>{const p=DB.orders().filter(o=>o.status==='Pending').length;$('#pend').textContent=p||'';$('#pend').style.display=p?'':'none';draw()})}};
+  $('#os').oninput=draw;$('#of').onchange=draw;draw();redraw=draw;
+  $('#obody').onchange=e=>{const s=e.target.closest('[data-st]');if(s){run(()=>DB.setOrderStatus(s.dataset.st,s.value),`${s.dataset.st} → ${s.value}`).then(async()=>{await DB.refreshOrders().catch(()=>{});badge();draw()})}};
   $('#obody').onclick=e=>{const v=e.target.closest('[data-vo]');if(v)viewOrder(v.dataset.vo)};
   $('#csv').onclick=()=>{const rows=[['Order','Date','Name','Phone','City','Address','Items','Total','Payment','Status']].concat(DB.orders().map(o=>[o.id,new Date(o.date).toISOString().slice(0,10),o.customer.name,o.customer.phone,o.customer.city,o.customer.address,o.items.map(i=>i.qty+'x '+i.name).join('; '),o.total,o.payment,o.status]));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download='orders.csv';a.click()};
@@ -236,20 +244,29 @@ function editProduct(p={type:'split',ton:1.5,price:0,oldPrice:0,stock:0,inverter
   </form>`);
   const acOnly=()=>$$('#pf .acOnly').forEach(el=>DEPT_OF[$('#pfType').value]==='ac'?el.style.removeProperty('display'):el.style.setProperty('display','none','important'));$('#pfType').onchange=acOnly;acOnly();
   $('#pf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
-    run(()=>DB.saveProduct({...p,name:d.name.trim(),type:d.type,ton:+d.ton,price:+d.price,oldPrice:+d.oldPrice,stock:+d.stock,rating:+d.rating||4,desc:d.desc,inverter:!!d.inverter,image:(d.image||'').trim(),features:d.features.split(',').map(f=>f.trim()).filter(Boolean)}),'Product saved').then(ok=>{if(ok){close();route()}})};
+    run(()=>DB.saveProduct({...p,name:d.name.trim(),type:d.type,ton:+d.ton,price:+d.price,oldPrice:+d.oldPrice,stock:+d.stock,stockWas:p.stock,rating:+d.rating||4,desc:d.desc,inverter:!!d.inverter,image:(d.image||'').trim(),features:d.features.split(',').map(f=>f.trim()).filter(Boolean)}),'Product saved').then(ok=>{if(ok){close();route()}})};
 }
 function viewOrder(id){
   const o=DB.orders().find(x=>x.id===id);
-  modal(`<div class="mh"><h3>${o.id} <span class="st ${o.status}">${o.status}</span></h3><button class="x" data-x>✕</button></div>
+  modal(`<div class="ponly"><b>${esc(DB.settings().name)}</b></div><div class="mh"><h3>${o.id} <span class="st ${o.status}">${o.status}</span></h3><button class="x noprint" data-x>✕</button></div>
   <p style="color:var(--muted)">${new Date(o.date).toLocaleString('en-GB')} · ${o.payment}</p>
-  <div class="panel" style="margin-top:14px"><b>${esc(o.customer.name)}</b><br>${esc(o.customer.phone)}<br>${esc(o.customer.address)}, ${esc(o.customer.city)}${o.customer.notes?`<br><i>Note: ${esc(o.customer.notes)}</i>`:''}</div>
+  <div class="panel" style="margin-top:14px"><b>${esc(o.customer.name)}</b><br><a href="tel:${esc(o.customer.phone.replace(/[^\d+]/g,''))}" style="color:var(--blue);font-weight:700">${esc(o.customer.phone)}</a><br>${esc(o.customer.address)}, ${esc(o.customer.city)}${o.customer.notes?`<br><i>Note: ${esc(o.customer.notes)}</i>`:''}</div>
   <div class="panel">${o.items.map(i=>`<div class="mini"><span>${i.qty} × ${esc(i.name)}</span><b>${M(i.price*i.qty)}</b></div>`).join('')}
   <div class="mini"><span>Delivery</span><b>${o.shipping?M(o.shipping):'Free'}</b></div><div class="mini"><span><b>Total</b></span><b>${M(o.total)}</b></div></div>
-  <div style="display:flex;gap:10px;margin-top:16px;justify-content:end"><button class="btn ghost" onclick="window.print()">Print</button><button class="btn" data-x>Done</button></div>`);
+  <div class="noprint" style="display:flex;gap:10px;margin-top:16px;justify-content:end"><button class="btn ghost" onclick="window.print()">Print</button><button class="btn" data-x>Done</button></div>`);
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
 // pick up new orders from the shop every 30 seconds while the panel is open
-setInterval(()=>{if(DB.loggedIn()&&!document.hidden&&!$('#modal').classList.contains('show')&&!/^#(settings|products|orders)/.test(location.hash))DB.refreshOrders().then(route).catch(()=>{})},30000);
+async function poll(){
+  if(!DB.loggedIn()||$('#modal').classList.contains('show'))return;
+  const had=new Set(DB.orders().map(o=>o.id));
+  try{await DB.refreshOrders()}catch{return}
+  const fresh=DB.orders().filter(o=>!had.has(o.id));badge();
+  if(fresh.length)toast(fresh.length===1?`New order ${fresh[0].id} · ${M(fresh[0].total)}`:`${fresh.length} new orders`);
+  if($('#modal').classList.contains('show')||location.hash==='#settings'||document.activeElement?.matches('#main select'))return;
+  redraw?redraw():route();
+}
+setInterval(poll,30000);
 boot();
 </script>
 </body>

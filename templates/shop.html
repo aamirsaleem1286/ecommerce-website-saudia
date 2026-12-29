@@ -218,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </section>
 
   <section class="sec" id="list">
-    <div class="sh"><div><div class="kick">Shop</div><h2 id="ltitle">All products</h2><p id="lsub">Prices include delivery to your door.</p></div></div>
+    <div class="sh"><div><div class="kick">Shop</div><h2 id="ltitle">All products</h2><p id="lsub">Delivery is added at checkout.</p></div></div>
     <div class="layout">
       <aside class="filters" id="filters">
         <h4 id="fTypeH">Department</h4><div id="fType"></div>
@@ -437,6 +437,7 @@ tick();setInterval(tick,1000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rail]');if(b)document.getElementById(b.dataset.rail).scrollBy({left:+b.dataset.d*560,behavior:'smooth'})});
 document.addEventListener('order-placed',()=>{drawFlash();drawBest()});
 
+{const s=DB.settings();$('#lsub').textContent=s.shipping?`Free delivery over ${M(s.freeShipOver)}, otherwise ${M(s.shipping)}.`:'Free delivery on every order.'}
 buildFilters();render();drawCats();drawRing();drawFlash();drawBest();
 if(params.get('ton')||params.get('type')||params.get('dept')||params.get('q')||params.get('wish')||params.get('sale'))setTimeout(()=>$('#list').scrollIntoView({behavior:'instant'}),60);
 </script>

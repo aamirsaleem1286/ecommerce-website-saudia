@@ -16,7 +16,7 @@
     emi: l => pick(l, 'The monthly figure on each product is its price split over 12 months. Checkout currently takes cash on delivery or bank transfer.', 'المبلغ الشهري المعروض هو سعر المنتج مقسوماً على 12 شهراً. الدفع حالياً نقداً عند الاستلام أو بتحويل بنكي.', 'Product par likhi monthly raqam price ko 12 mahino mein taqseem karke hai. Checkout par abhi cash on delivery ya bank transfer hai.'),
     returns: l => pick(l, 'If your item arrives damaged or faulty, you can return it within 7 days.', 'إذا وصل المنتج تالفاً أو معيباً يمكنك إرجاعه خلال 7 أيام.', 'Agar cheez kharab ya tooti hui aaye to 7 din ke andar wapas kar sakte hain.'),
     warranty: l => pick(l, "Electronics and men's products carry a 1 year warranty. Each product page lists its own warranty under Specifications.", 'الإلكترونيات ومنتجات الرجال عليها ضمان سنة. تجد ضمان كل منتج في صفحته تحت المواصفات.', 'Electronics aur men ke products par 1 saal ki warranty hai. Har product ke page par Specifications mein uski warranty likhi hai.'),
-    order: l => pick(l, "To order, add products to the cart and press Checkout. We then call you to agree a delivery time. I can't look up an order that is already placed.", 'للطلب، أضف المنتجات إلى السلة ثم اضغط Checkout. بعدها نتصل بك لتحديد موعد التوصيل. لا أستطيع البحث عن طلب سابق.', 'Order ke liye product cart mein daalein aur Checkout dabayein. Phir hum call karke delivery ka waqt tay karte hain. Pehle se diya hua order main yahan nahi dekh sakta.'),
+    order: l => pick(l, "To order, add products to the cart and press Checkout. We then call you to agree a delivery time. To follow an order you have placed, open the tracking page with your order number and phone.", 'للطلب، أضف المنتجات إلى السلة ثم اضغط Checkout. بعدها نتصل بك لتحديد موعد التوصيل. لمتابعة طلب سابق، افتح صفحة التتبع وأدخل رقم الطلب ورقم الجوال.', 'Order ke liye product cart mein daalein aur Checkout dabayein. Phir hum call karke delivery ka waqt tay karte hain. Diya hua order dekhne ke liye tracking page kholein aur order number aur phone likhein.'),
     human: l => phone ? pick(l, `You can reach us on ${phone}.`, `يمكنك التواصل معنا على ${phone}.`, `Aap hum se ${phone} par baat kar sakte hain.`) : pick(l, 'No contact number is listed yet. Once you place an order, we call you on the number you enter.', 'لا يوجد رقم تواصل معروض حالياً. بعد إتمام الطلب نتصل بك على الرقم الذي تدخله.', 'Abhi contact number darj nahi hai. Order dene ke baad hum aap ke diye hue number par call karte hain.'),
     thanks: l => pick(l, "You're welcome. Anything else?", 'على الرحب والسعة. هل من شيء آخر؟', 'Khushi hui. Aur kuch poochna hai?'),
     cats: l => pick(l, 'Here is what we sell. Pick a department:', 'هذه أقسام المتجر، اختر قسماً:', 'Yeh hamare departments hain, ek chunein:'),
@@ -81,7 +81,7 @@
     if (DB.hideAC && /\b(ac|acs|air conditioner\w*)\b|مكيف/.test(t)) return { text: SAY.noac(l), l };
     const topic = INTENTS.find(([, re]) => re.test(t)), hits = search(t, max);
     // "is delivery free for the iPhone" is about delivery; "iPhone deals" is about products
-    if (topic && !['deals', 'cats', 'hi', 'thanks'].includes(topic[0]) && !max && !cheap) return { text: SAY[topic[0]](l), l };
+    if (topic && !['deals', 'cats', 'hi', 'thanks'].includes(topic[0]) && !max && !cheap) return byTopic(topic[0], l);
     if (hits.length) {
       let ps = hits; if (topic && topic[0] === 'deals') ps = ps.filter(off).length ? ps.filter(off).sort((a, b) => off(b) - off(a)) : ps;
       const fit = max ? ps.filter(p => p.price <= max) : ps;
@@ -95,7 +95,7 @@
   }
   function byTopic(k, l) {
     if (k === 'deals') return { text: SAY.deals(l), ids: inStock().filter(off).sort((a, b) => off(b) - off(a)).slice(0, 4).map(p => p.id), l };
-    return { text: SAY[k](l), depts: k === 'cats', l };
+    return { text: SAY[k](l), depts: k === 'cats', track: k === 'order', l };
   }
 
   /* ---------- the window ---------- */
@@ -115,7 +115,8 @@
   const card = p => `<div class="cb-p"><a href="product.html?id=${encodeURIComponent(p.id)}"><span>${productPic(p, '100%', { anim: false })}</span><span><b>${esc(p.name)}</b><em>${M(p.price)}${off(p) ? ` <s>${M(p.oldPrice)}</s>` : ''}</em></span></a><button data-add="${esc(p.id)}" aria-label="Add to cart">${I.cart}</button></div>`;
   const bubble = m => `<div class="cb-m ${m.me ? 'me' : ''}" dir="auto">${esc(m.text)}</div>`
     + (m.ids ? `<div class="cb-ps">${m.ids.map(DB.product, DB).filter(Boolean).map(card).join('')}</div>` : '')
-    + (m.depts ? `<div class="cb-ds">${Object.entries(DB.DEPTS).map(([k, v]) => `<a href="shop.html?dept=${k}">${v.label}</a>`).join('')}</div>` : '');
+    + (m.depts ? `<div class="cb-ds">${Object.entries(DB.DEPTS).map(([k, v]) => `<a href="shop.html?dept=${k}">${v.label}</a>`).join('')}</div>` : '')
+    + (m.track ? `<div class="cb-ds"><a href="track.html">${pick(m.l, 'Track order', 'تتبع الطلب', 'Order track karein')}</a></div>` : '');
   function draw() {
     list.innerHTML = bubble({ text: SAY.hi(ui) }) + log.map(bubble).join('') + (timer ? '<div class="cb-m cb-dots"><i></i><i></i><i></i></div>' : '');
     // long product lists start at the question, so the first result stays in view

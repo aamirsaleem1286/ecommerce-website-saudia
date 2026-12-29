@@ -7,6 +7,7 @@ const nextConfig = {
       { source: '/index.html', destination: '/calculator' },
       { source: '/shop.html', destination: '/shop' },
       { source: '/product.html', destination: '/product' },
+      { source: '/track.html', destination: '/track' },
       { source: '/admin.html', destination: '/admin' },
     ];
   },
