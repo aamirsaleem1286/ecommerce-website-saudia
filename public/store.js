@@ -12,41 +12,69 @@ const Store = (() => {
     user: '<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   };
 
+  // line icons, one per department / feature
+  const PATHS = {
+    ac: 'M3 6h18v7H3zM7 10h10M7 17c0 2-2 1.500-2 3M12 17v3M17 17c0 2 2 1.500 2 3', electronics: 'M7 2.500h10v19H7zM11 18.500h2', men: 'M8 8a5.700 5.700 0 0 1 8 0M8 16a5.700 5.700 0 0 0 8 0M9 7l.6-4h4.800l.6 4M9 17l.6 4h4.800l.6-4M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM12 9.500V12l1.500 1',
+    women: 'M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900zM19 16v5M16.500 18.500h5', kids: 'M4 9h16v11H4zM6.500 9V5.500h4V9M13.500 9V5.500h4V9', tag: 'M3 12.500V4h8.500l9 9-8.500 8.500zM7.500 8.500h.01', truck: 'M2 6h12v11H2zM14 10h4l4 4v3h-8M8 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM20 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
+    shield: 'M12 3l8 3v6c0 5-3.500 7.800-8 9-4.500-1.200-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-4.500', cash: 'M2.500 6h19v12h-19zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6 9v.01M18 15v.01', back: 'M4 9h10a6 6 0 0 1 0 12H8M4 9l4.500-4.500M4 9l4.500 4.500', phone: 'M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z',
+    chat: 'M4 20l1.300-4A8.500 8.500 0 1 1 8.500 19zM8.500 11h7M8.500 14h4', home: 'M3 11l9-8 9 8M5.500 9.500V20h13V9.500', menu: 'M4 6h16M4 12h16M4 18h16', down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', bolt: 'M13 2L5 13.500h6L10 22l8.500-12H12z', tool: 'M14.500 6.500a4 4 0 0 1 5-3L17 6l1 2 2 .5 1.500-2.500a4 4 0 0 1-5.500 5L8 19.500a2 2 0 0 1-3-3L13.500 8a4 4 0 0 1 1-1.500z',
+  };
+  const ico = (k, c = '') => `<svg class="svgi ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k] || PATHS.tag}"/></svg>`;
+  // our own snowflake mark: six arms that draw themselves in, then turn slowly
+  const FLAKE = `<span class="logo-mark"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g>${[0, 1, 2, 3, 4, 5].map(n => `<path style="--n:${n}" transform="rotate(${n * 60} 20 20)" d="M20 20V5M15.500 8.500L20 13l4.500-4.500"/>`).join('')}</g></svg></span>`;
+  // the settings hold a row of zeros until a real number is entered
+  const realPhone = /[1-9]/.test(S.phone || '') ? S.phone : '', digits = realPhone.replace(/\D/g, '');
+  const brand = p => (/^(American Tourister)/.exec(p.name) || [p.name.split(' ')[0]])[0];
+
   function chrome(active) {
+    const tag = DB.hideAC ? 'Tech, beauty & more' : 'Cooling, tech & more', params = new URLSearchParams(location.search);
     document.body.insertAdjacentHTML('afterbegin', `
-    <div class="topbar"><div class="wrap"><div class="ticker"><div>${Array(2).fill(`${DB.hideAC ? '<span>✨ New arrivals every week</span>' : '<span>❄ Free installation on all inverter splits</span>'}<span>🚚 Free delivery over ${M(S.freeShipOver)}</span><span>💳 Pay cash on delivery or bank transfer</span>${DB.hideAC ? '<span>🛡️ 100% genuine products</span>' : '<span>🛡️ Up to 10 year compressor warranty</span>'}`).join('')}</div></div><span>${esc(S.phone)}</span></div></div>
+    <div class="topbar"><div class="wrap"><div class="tl"><span><i class="live"></i>Free delivery over ${M(S.freeShipOver)}</span><span>Cash on delivery or bank transfer</span></div>
+      <div class="tr2">${realPhone ? `<a href="tel:+${digits}">${esc(realPhone)}</a>` : ''}<a class="adm" href="admin.html">Admin</a></div></div></div>
     <header id="hdr"><div class="wrap head">
-      <a class="logo" href="shop.html"><span class="logo-mark">❄</span><span>${esc(S.name)}<small>${DB.hideAC ? 'Tech, beauty & more' : 'Cooling, tech & more'}</small></span></a>
-      <form class="search" action="shop.html">${I.search}<input name="q" id="hq" placeholder="${DB.hideAC ? 'Search iPhone, PS5, LEGO, hair dryer…' : 'Search ACs, iPhone, PS5, LEGO…'}" autocomplete="off"></form>
+      <button class="menu" data-allcat aria-label="Categories">${ico('menu')}</button>
+      <a class="logo" href="shop.html">${FLAKE}<span>${esc(S.name)}<small>${tag}</small></span></a>
+      <form class="search" action="shop.html"><select id="hdept" aria-label="Department"><option value="">All categories</option>${Object.entries(DB.DEPTS).map(([k, v]) => `<option value="${k}" ${active === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>${I.search}<input name="q" id="hq" aria-label="Search products" placeholder="${DB.hideAC ? 'Search iPhone, PS5, LEGO, hair dryer…' : 'Search ACs, iPhone, PS5, LEGO…'}" autocomplete="off"><button>Search <i>→</i></button></form>
       <div class="hicons">
-        <a class="hbtn" href="admin.html" title="Admin">${I.user}<span class="lbl">Admin</span></a>
-        <a class="hbtn" href="shop.html?wish=1" title="Wishlist">${I.heart}<span class="badge red" id="wishCount">0</span></a>
-        <button class="hbtn cart" id="openCart">${I.cart}<span class="lbl">Cart</span><span class="badge" id="badge">0</span></button>
+        <a class="hbtn" href="shop.html?wish=1" aria-label="Wishlist">${I.heart}<span class="badge" id="wishCount">0</span></a>
+        <button class="hbtn cart" id="openCart" aria-label="Open cart">${I.cart}<span class="lbl"><small>Cart · <span id="badge">0</span></small><span id="cartTot"></span></span></button>
       </div></div>
       <nav class="cats"><div class="wrap">
-        <a href="shop.html" class="${active === 'all' ? 'on' : ''}">All</a>
-        ${Object.entries(DB.DEPTS).map(([k, v]) => `<a href="shop.html?dept=${k}" data-mega="${k}" class="${active === k ? 'on' : ''}">${v.icon} ${v.short} <span class="caret">▾</span></a>`).join('')}
-        ${DB.hideAC ? '' : '<a href="index.html">AC size calculator</a>'}<a href="shop.html?sale=1" class="sp">🔥 Deals</a>
+        <button class="allcat" data-allcat>${ico('menu')} All categories ${ico('down', 'caret')}</button>
+        <a href="shop.html" class="${active === 'all' ? 'on' : ''}">Home</a>
+        ${Object.entries(DB.DEPTS).map(([k, v]) => `<a href="shop.html?dept=${k}" data-mega="${k}" class="${active === k ? 'on' : ''}">${v.short}</a>`).join('')}
+        ${DB.hideAC ? '' : `<a href="index.html" class="${active === 'calc' ? 'on' : ''}">AC calculator</a>`}<a href="shop.html?sale=1">Deals</a><a href="shop.html#faq">FAQ</a>
       </div></nav>
       <div class="mega" id="mega"><div class="wrap mega-in" id="megaIn"></div></div>
     </header>`);
     document.body.insertAdjacentHTML('beforeend', `
     <footer><div class="wrap"><div class="fgrid">
-      <div><div class="logo" style="color:#fff"><span class="logo-mark">❄</span><span>${esc(S.name)}<small style="color:#94a3b8">${DB.hideAC ? 'Tech, beauty & more' : 'Cooling, tech & more'}</small></span></div><p style="margin-top:14px;max-width:320px">${DB.hideAC ? 'Electronics, fashion, beauty and toys' : 'Air conditioners, electronics, beauty and toys'} with fast delivery. Demo store with placeholder branding and sample products.</p></div>
-      <div><h5>Shop</h5><ul>${Object.entries(DB.DEPTS).map(([k, v]) => `<li><a href="shop.html?dept=${k}">${v.label}</a></li>`).join('')}</ul></div>
-      <div><h5>Help</h5><ul>${DB.hideAC ? '' : '<li><a href="index.html">AC size calculator</a></li><li><a href="#">Installation</a></li>'}<li><a href="#">Warranty</a></li><li><a href="#">Returns</a></li></ul></div>
-      <div><h5>Get deals first</h5><p>Seasonal offers, once a month.</p><form class="news" onsubmit="event.preventDefault();Store.toast('✓ Subscribed (demo)');this.reset()"><input type="email" required placeholder="Your email"><button>Join</button></form><p style="margin-top:14px">${esc(S.phone)}</p></div>
+      <div><div class="logo">${FLAKE}<span>${esc(S.name)}<small>${tag}</small></span></div><p style="margin-top:18px;max-width:330px">${DB.hideAC ? 'Electronics, fashion, beauty and toys' : 'Air conditioners, electronics, beauty and toys'} with fast delivery. Demo store with placeholder branding and sample products.</p></div>
+      <div><h5>Shop</h5><ul>${Object.entries(DB.DEPTS).map(([k, v]) => `<li><a href="shop.html?dept=${k}">${v.label}</a></li>`).join('')}<li><a href="shop.html?sale=1">Deals</a></li></ul></div>
+      <div><h5>Help</h5><ul>${DB.hideAC ? '' : '<li><a href="index.html">AC size calculator</a></li><li><a href="#">Installation</a></li>'}<li><a href="shop.html#faq">FAQ, warranty and returns</a></li><li><a href="admin.html">Admin</a></li></ul></div>
+      <div><h5>Get deals first</h5><p>Seasonal offers, once a month.</p><form class="news" onsubmit="event.preventDefault();Store.toast('✓ Subscribed (demo)');this.reset()"><input type="email" required aria-label="Your email" placeholder="Your email"><button>Join</button></form>${realPhone ? `<p style="margin-top:14px">${esc(realPhone)}</p>` : ''}</div>
     </div><div class="copy"><span>© 2026 ${esc(S.name)} (demo)</span><span>Cash on delivery · Bank transfer</span></div></div></footer>
+    <div class="fab" id="fab"><div class="fm" id="fabMenu"><button style="--n:3" data-up>${ico('up')}Back to top</button><a style="--n:2" href="shop.html?sale=1">${ico('tag')}Deals</a><a style="--n:1" href="shop.html#faq">${ico('chat')}FAQ</a><button style="--n:0" data-cart>${I.cart}My cart</button></div>
+      <button class="plus" id="fabBtn" aria-label="Quick menu" aria-expanded="false" aria-controls="fabMenu"><span>+</span></button>${realPhone ? `<a class="wa" href="https://wa.me/${digits}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${ico('chat')}</a><a class="call" href="tel:+${digits}"><i>${ico('phone')}</i><span><small>Call us now</small>${esc(realPhone)}</span></a>` : ''}</div>
     <div class="veil" id="veil"></div>
-    <aside class="drawer" id="drawer"><div class="dh"><h3>Your cart</h3><button class="x" data-close>✕</button></div><div class="lines" id="lines"></div>
+    <aside class="drawer" id="drawer"><div class="dh"><h3>Your cart</h3><button class="x" data-close aria-label="Close">✕</button></div><div class="lines" id="lines"></div>
       <div class="df"><div class="ship-note" id="shipNote"></div><div class="prog"><i id="shipProg"></i></div>
       <div class="row"><span>Subtotal</span><b id="sub"></b></div><div class="row"><span>Delivery</span><b id="ship"></b></div>
       <div class="row t"><span>Total</span><span id="tot"></span></div><button class="btn pri" style="width:100%;margin-top:12px" id="checkout">Checkout →</button></div></aside>
-    <div class="modal" id="modal"></div><div class="toast" id="toast"></div>
-    <nav class="mbar"><a href="shop.html">🏠<span>Home</span></a><a href="shop.html#catGrid">🗂️<span>Departments</span></a><a href="shop.html?wish=1">♡<span>Wishlist</span></a><button id="mCart">🛒<span>Cart</span><b id="mBadge">0</b></button><a href="admin.html">👤<span>Account</span></a></nav>`);
+    <div class="modal" id="modal"></div><div class="toast" id="toast" role="status"></div>
+    <nav class="mbar"><a class="${active === 'all' ? 'act' : ''}" href="shop.html">${ico('home')}Home</a><button data-allcat>${ico('menu')}Menu</button><a class="mid" href="shop.html?sale=1"><i>${ico('bolt')}</i>Deals</a><a href="shop.html?wish=1">${I.heart}Wishlist</a><button id="mCart">${I.cart}Cart<b id="mBadge">0</b></button></nav>`);
+    // away from the shop page the department picker travels with the search
+    $('.search').addEventListener('submit', e => { if (e.defaultPrevented) return; const d = $('#hdept').value; if (d) $('#hdept').name = 'dept'; });
     $('#mCart').onclick = openCart;
+    const fab = $('#fab'), fabSet = on => { fab.classList.toggle('open', on); $('#fabBtn').setAttribute('aria-expanded', on); };
+    document.addEventListener('click', e => {
+      if (e.target.closest('#fabBtn')) return fabSet(!fab.classList.contains('open'));
+      if (e.target.closest('[data-up]')) scrollTo({ top: 0, behavior: 'smooth' });
+      if (e.target.closest('[data-cart]')) openCart();
+      fabSet(false);
+    });
     mega();
-    if (new URLSearchParams(location.search).get('q')) $('#hq').value = new URLSearchParams(location.search).get('q');
+    if (params.get('q')) $('#hq').value = params.get('q');
     addEventListener('scroll', () => $('#hdr').classList.toggle('scrolled', scrollY > 8));
     $('#openCart').onclick = openCart;
     $('#veil').onclick = close; document.addEventListener('keydown', e => e.key === 'Escape' && close());
@@ -61,20 +89,33 @@ const Store = (() => {
       if (e.target.closest('[data-close]')) return close();
       const a = e.target.closest('[data-add]'); if (a) { e.preventDefault(); return add(a.dataset.add, a); }
       const w = e.target.closest('[data-wish]'); if (w) { e.preventDefault(); const on = DB.toggleWish(w.dataset.wish); $$(`[data-wish="${w.dataset.wish}"]`).forEach(b => b.classList.toggle('on', on)); return toast(on ? '♥ Saved to wishlist' : 'Removed from wishlist'); }
+      const b = e.target.closest('[data-buy]'); if (b) { e.preventDefault(); if (DB.addToCart(b.dataset.buy)) openCart(); else toast('Sorry, this one is out of stock'); return; }
       const v = e.target.closest('[data-quick]'); if (v) { e.preventDefault(); return quick(v.dataset.quick); }
     });
-    tilt3d();
-    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .12 });
-    $$('.reveal').forEach(el => io.observe(el)); Store._io = io;
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('.reveal,.stag').forEach(el => io.observe(el)); Store._io = io;
   }
 
   /* mega menu: hover a department to see its categories and a top pick */
   function mega() {
     const box = $('#mega'), inner = $('#megaIn'); let t;
+    const card = (tk, tl, n) => `<a href="shop.html?type=${tk}" class="mc"><span class="mi">${typePic(tk, '100%', { anim: false })}</span><span><b>${tl}</b><small>${n} ${n === 1 ? 'item' : 'items'}</small></span></a>`;
+    const all = () => {
+      const ps = DB.products();
+      inner.innerHTML = `<div class="mega-cats" style="grid-column:1/-1">${Object.values(DB.DEPTS).flatMap(d => Object.entries(d.types)).map(([tk, tl]) => card(tk, tl, ps.filter(p => p.type === tk).length)).join('')}</div>`;
+    };
+    $$('[data-allcat]').forEach(b => b.onclick = () => {
+      clearTimeout(t); if (box.dataset.all && box.classList.contains('show')) return box.classList.remove('show');
+      all(); box.dataset.all = 1; box.classList.add('show');
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('#mega,[data-allcat],[data-mega]')) box.classList.remove('show'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('show'); });
+    new MutationObserver(() => $$('[data-allcat]').forEach(b => { const on = !!box.dataset.all && box.classList.contains('show'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); })).observe(box, { attributes: true });
     const show = k => {
+      delete box.dataset.all;
       const d = DB.DEPTS[k], ps = DB.products().filter(p => DB.dept(p) === k);
       const top = ps.filter(p => p.stock > 0).sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
-      inner.innerHTML = `<div class="mega-cats">${Object.entries(d.types).map(([tk, tl]) => `<a href="shop.html?type=${tk}" class="mc"><span class="mi">${typePic(tk, 56, { anim: false, fit: 'slice' })}</span><span><b>${tl}</b><small>${ps.filter(p => p.type === tk).length} items</small></span></a>`).join('')}</div>
+      inner.innerHTML = `<div class="mega-cats">${Object.entries(d.types).map(([tk, tl]) => card(tk, tl, ps.filter(p => p.type === tk).length)).join('')}</div>
         ${top ? `<a class="mega-top" href="product.html?id=${top.id}"><span class="mt-art">${productPic(top, '100%')}</span><small>Top pick in ${d.label}</small><b>${esc(top.name)}</b><span>${M(top.price)}</span></a>` : ''}
         <a class="mega-all" href="shop.html?dept=${k}">See all ${d.label} →</a>`;
       box.classList.add('show');
@@ -85,22 +126,8 @@ const Store = (() => {
     box.addEventListener('mouseenter', () => clearTimeout(t)); box.addEventListener('mouseleave', hide);
   }
 
-  /* 3D tilt: product cards lean toward the pointer, with a light glare */
-  function tilt3d() {
-    if (matchMedia('(hover: none)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.addEventListener('pointermove', e => {
-      const c = e.target.closest && e.target.closest('.pc');
-      if (Store._tilt && Store._tilt !== c) { Store._tilt.style.removeProperty('--rx'); Store._tilt.style.removeProperty('--ry'); Store._tilt.classList.remove('tilting'); }
-      Store._tilt = c; if (!c) return;
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      c.classList.add('tilting');
-      c.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((x - 0.5) * 12).toFixed(2) + 'deg');
-      c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
-    }, { passive: true });
-  }
-
   function counts() {
-    const t = DB.cartTotals(); $('#badge').textContent = t.count; if ($('#mBadge')) $('#mBadge').textContent = t.count; $('#wishCount').textContent = DB.wish().length;
+    const t = DB.cartTotals(); $('#badge').textContent = t.count; $('#cartTot').textContent = M(t.sub); if ($('#mBadge')) $('#mBadge').textContent = t.count; $('#wishCount').textContent = DB.wish().length;
     $('#wishCount').style.display = DB.wish().length ? '' : 'none'; drawCart();
   }
   const stars = r => { const f = Math.round(r); return '★'.repeat(f) + '☆'.repeat(5 - f); };
@@ -109,19 +136,19 @@ const Store = (() => {
 
   function card(p, i = 0) {
     const sp = DB.specs(p), off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0, wished = DB.wish().includes(p.id);
-    return `<article class="pc" style="animation-delay:${Math.min(i, 12) * 45}ms">
-      <div class="flags">${off ? `<span class="flag sale">-${off}%</span>` : ''}${p.inverter ? '<span class="flag">Inverter</span>' : ''}${p.stock === 0 ? '<span class="flag out">Sold out</span>' : ''}</div><i class="glare"></i>
+    const buy = p.stock > 0;
+    return `<article class="pc" style="--i:${Math.min(i, 8)}">
+      <div class="flags">${off ? `<span class="flag sale">−${off}%</span>` : ''}${p.inverter ? '<span class="flag">Inverter</span>' : ''}${buy ? '' : '<span class="flag out">Sold out</span>'}</div>
       <div class="acts"><button class="ab ${wished ? 'on' : ''}" data-wish="${p.id}" aria-label="Save">${I.heart}</button><button class="ab qv" data-quick="${p.id}" aria-label="Quick view">${I.eye}</button></div>
       <a class="pic" href="product.html?id=${p.id}">${productPic(p, '100%', { anim: false })}</a>
       <div class="b">
-        <div class="cat"><span>${DB.isAC(p) ? `${DB.TYPES[p.type]} · ${p.ton} ton` : DB.TYPES[p.type] || p.type}</span>${sp.energy ? energy(sp.energy).replace(/&nbsp;.*energy/, '') : ''}</div>
+        <div class="cat"><span>${esc(brand(p))}</span><em><i>★</i>${(p.rating || 4).toFixed(1)}</em></div>
         <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
-        <div class="rate"><span class="stars">${stars(p.rating || 4)}</span>${(p.rating || 4).toFixed(1)} (${reviews(p)})</div>
-        <div class="chipsx">${sp.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>
-        <div class="pr"><b>${M(p.price)}</b>${off ? `<s>${M(p.oldPrice)}</s><span class="save">Save ${M(p.oldPrice - p.price)}</span>` : ''}</div>
+        <div class="sub">${(DB.isAC(p) ? sp.chips : [DB.TYPES[p.type] || p.type, ...sp.chips.slice(0, 2)]).map(esc).join(' · ')}</div>
+        <div class="pr"><b>${M(p.price)}</b>${off ? `<s>${M(p.oldPrice)}</s>` : ''}</div>
         <div class="emi">or ${M(sp.emi)}/month for 12 months</div>
-        ${p.stock > 0 && p.stock < 5 ? `<div class="stocktxt">Only ${p.stock} left</div><div class="stockbar"><i style="width:${p.stock * 20}%"></i></div>` : ''}
-        <button class="addbtn" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>${p.stock === 0 ? 'Out of stock' : I.cart + ' Add to cart'}</button>
+        ${buy && p.stock < 5 ? `<div class="stocktxt">Only ${p.stock} left</div>` : ''}
+        <div class="cta2"><button class="addbtn" data-add="${p.id}" ${buy ? '' : 'disabled'}>${buy ? 'Add to cart' : 'Out of stock'}</button>${buy ? `<button class="buybtn" data-buy="${p.id}">Buy now</button>` : ''}</div>
       </div></article>`;
   }
 
@@ -187,5 +214,5 @@ const Store = (() => {
   }
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2000); }
 
-  return { chrome, card, add, quick, toast, modal, close, stars, energy, reviews, esc, I, $, $$ };
+  return { chrome, card, add, quick, toast, modal, close, stars, energy, reviews, esc, brand, ico, I, $, $$ };
 })();

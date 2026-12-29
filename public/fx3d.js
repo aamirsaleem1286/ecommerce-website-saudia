@@ -2,7 +2,8 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover: none)').matches;
   // cards that get the 3D tilt (product cards have their own tilt in store.js)
-  const TILT = '[data-tilt], .kpi, .tr, .ct, .card.result, .promo, .ft, .key, .perk, .slide .inner, .tip, .stat, .rv-card';
+  // the shop and product pages use flat lift motion instead, so there only [data-tilt] leans
+  const TILT = typeof Store !== 'undefined' ? '[data-tilt]' : '[data-tilt], .kpi, .tr, .ct, .card.result, .promo, .ft, .key, .perk, .slide .inner, .tip, .stat, .rv-card';
 
   function prepTilt(root = document) {
     root.querySelectorAll(TILT).forEach(el => {
