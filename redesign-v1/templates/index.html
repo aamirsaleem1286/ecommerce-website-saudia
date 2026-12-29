@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AC Size Calculator · CoolNest (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b1b33; --navy-2:#13294b; --blue:#1f6feb; --sky:#5cc8ff; --mint:#22c55e;
+  --bg:#f3f7fc; --card:#fff; --line:#e2e8f2; --text:#0f172a; --muted:#64748b; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.topbar{background:var(--navy);color:#cbd5e1;font-size:12.5px}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:36px;gap:12px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:8px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.lang{display:flex;gap:4px;background:#ffffff14;border-radius:99px;padding:3px}
+.lang button{padding:2px 10px;border-radius:99px;font-size:12px}
+.lang button.on{background:#fff;color:var(--navy);font-weight:700}
+
+/* header */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 30px #0b1b3314}
+.head{display:flex;align-items:center;gap:22px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--navy)}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;color:#fff}
+.logo-mark svg{animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.search{flex:1;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.search input{flex:1;border:0;background:transparent;padding:0 14px;font:inherit;outline:none}
+.search button{background:var(--blue);color:#fff;padding:11px 20px;font-weight:600;transition:background .2s}
+.search button:hover{background:var(--navy-2)}
+.cart{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:600}
+nav.main{border-top:1px solid var(--line)}
+nav.main .wrap{display:flex;gap:6px;height:48px;align-items:center;overflow-x:auto}
+nav.main a{padding:8px 14px;font-size:14px;font-weight:500;color:#334155;position:relative;white-space:nowrap}
+nav.main a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--blue);transform:scaleX(0);transition:transform .25s}
+nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
+nav.main a.active{color:var(--blue)}
+/* 3D hero art + matching products */
+.hero{perspective:1200px}
+.hero-art{position:absolute;right:max(20px,calc((100vw - 1180px)/2));top:26px;width:min(430px,36vw);z-index:1}
+.hero-art .fx-float{border-radius:28px;overflow:hidden;box-shadow:0 40px 80px #0008;transform:rotateY(-14deg) rotateX(6deg)}
+.hero .wrap{position:relative;z-index:2}
+.hero-snow{position:absolute;inset:0;pointer-events:none}
+.hero-snow i{position:absolute;top:-10px;color:#ffffff88;font-style:normal;animation:snow linear infinite}
+@keyframes snow{to{transform:translateY(420px) rotate(360deg)}}
+.match{margin-top:34px}
+.match h2{font-size:22px;letter-spacing:-.01em}.match p.sub{color:var(--muted);font-size:14px;margin:4px 0 16px}
+.mrail{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory}
+.mcard{flex:0 0 250px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;animation:mIn .6s both}
+@keyframes mIn{from{opacity:0;transform:perspective(800px) rotateY(-30deg) translateX(30px)}}
+.mcard .im{aspect-ratio:4/3;display:block}.mcard .b{padding:14px 16px;display:grid;gap:6px}
+.mcard h4{font-size:14.5px;line-height:1.3}.mcard .pr{display:flex;gap:8px;align-items:baseline}.mcard .pr b{font-size:17px}.mcard .pr s{color:var(--muted);font-size:13px}
+.mcard .go{margin-top:4px;text-align:center;background:var(--blue);color:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:14px}
+.mcard .tg{font-size:12px;color:var(--muted);font-weight:600}
+@media(max-width:900px){.hero-art{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(900px 400px at 85% -10%,#1f6feb55,transparent),var(--navy);color:#fff;padding:46px 0 64px;position:relative;overflow:hidden}
+.crumbs{font-size:13px;color:#94a3b8;margin-bottom:14px}
+.crumbs b{color:#fff}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--sky),#a5f3fc);-webkit-background-clip:text;color:transparent}
+.hero p{max-width:600px;color:#cbd5e1;margin-top:14px}
+.flake{position:absolute;color:#ffffff22;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(340px) rotate(360deg)}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin-top:-30px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.card-head h2{font-size:20px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px;position:relative}
+.seg button{padding:7px 16px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.2s}
+.seg button.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px #1f6feb44}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label.f{display:block;font-size:13.5px;font-weight:600;color:#334155;margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 12px;transition:border .2s,box-shadow .2s}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px #1f6feb1f}
+.inp input{border:0;outline:none;font:inherit;font-size:16px;padding:11px 0;width:100%;background:transparent}
+.inp em{font-style:normal;color:var(--muted);font-size:13px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:9px;margin-top:12px;background:linear-gradient(90deg,var(--blue) var(--p,40%),var(--line) var(--p,40%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--blue);box-shadow:0 2px 8px #0003;transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.group{margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border:1px solid var(--line);border-radius:11px;font-size:14px;font-weight:500;transition:all .2s;background:#fff}
+.chip:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px #1f6feb33}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:44px;height:44px;font-size:20px;font-weight:600;transition:background .2s}
+.stepper button:hover{background:var(--bg)}
+.stepper output{width:54px;text-align:center;font-weight:700;font-size:17px}
+.hint{font-size:12.5px;color:var(--muted);margin-left:12px}
+
+.result{background:linear-gradient(160deg,var(--navy-2),var(--navy));color:#fff;border:0;position:sticky;top:140px;align-self:start;overflow:hidden}
+.result::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#5cc8ff22;top:-120px;right:-90px;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-20px,20px)}}
+.result .lbl{font-size:13px;color:#93c5fd;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.big{display:flex;align-items:baseline;gap:10px;margin:8px 0 10px}
+.big b{font-size:76px;line-height:1;font-weight:800}
+.big span{font-size:22px;color:var(--sky);font-weight:700}
+.pill{display:inline-block;background:#ffffff18;border:1px solid #ffffff2a;border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px}
+.gauge{height:10px;border-radius:9px;background:#ffffff1a;margin:22px 0 6px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.gauge-cap{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8}
+.rows{margin-top:18px;border-top:1px solid #ffffff1a}
+.rows div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #ffffff12;font-size:14px}
+.rows dt{color:#94a3b8}.rows dd{font-weight:700}
+.btns{display:grid;gap:10px;margin-top:22px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;padding:13px;border-radius:12px;font-weight:700;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--sky);color:var(--navy);box-shadow:0 10px 24px #5cc8ff40}
+.btn.ghost{border:1px solid #ffffff40}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.85);opacity:.4}100%{transform:scale(1);opacity:1}}
+.note{font-size:13px;color:var(--muted);margin-top:16px;padding:12px 16px;border-left:3px solid var(--sky);background:#fff;border-radius:8px}
+
+/* slider */
+section.block{padding:70px 0 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:16px}
+.sec-head h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.01em}
+.sec-head p{color:var(--muted)}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;transition:.2s}
+.arrows button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.slider{overflow:hidden;border-radius:var(--radius);touch-action:pan-y}
+.track{display:flex;transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.slide{flex:0 0 calc(100%/3);padding:0 10px}
+.slide .inner{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:100%;transition:transform .3s,box-shadow .3s}
+.slide .inner:hover{transform:translateY(-6px);box-shadow:0 18px 40px #0b1b331a}
+.art{height:170px;display:grid;place-items:center;position:relative;overflow:hidden}
+.art svg{transition:transform .5s}
+.slide .inner:hover .art svg{transform:scale(1.08)}
+.tag{position:absolute;top:14px;left:14px;background:#fff;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--navy)}
+.slide .body{padding:20px}
+.slide h3{font-size:18px;margin-bottom:6px}
+.slide p{color:var(--muted);font-size:14px}
+.slide .meta{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.slide .meta span{font-size:12px;background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:600}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.dots button{width:9px;height:9px;border-radius:99px;background:#cbd5e1;transition:all .3s}
+.dots button.on{width:28px;background:var(--blue)}
+
+/* guide + tips */
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+th,td{text-align:left;padding:14px 18px;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f8fafc}
+tr{border-top:1px solid var(--line);transition:background .25s}
+tbody tr:hover{background:#f1f6ff}
+tr.hit{background:#e7f0ff}
+tr.hit td:last-child{color:var(--blue);font-weight:800}
+td:last-child{color:var(--blue);font-weight:600}
+.tips{display:grid;gap:12px}
+.tip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:14px;transition:transform .25s,border-color .25s}
+.tip:hover{transform:translateX(6px);border-color:var(--sky)}
+.tip .ic{flex:0 0 38px;height:38px;border-radius:11px;background:#e7f0ff;color:var(--blue);display:grid;place-items:center;font-weight:800}
+.tip h4{font-size:15px}.tip p{font-size:13.5px;color:var(--muted)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:70px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+.stat b{display:block;font-size:34px;color:var(--navy);font-weight:800}
+.stat span{color:var(--muted);font-size:13.5px}
+
+footer{background:var(--navy);color:#94a3b8;margin-top:80px;padding:56px 0 24px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+footer h5{color:#fff;font-size:15px;margin-bottom:12px}
+footer li{list-style:none;margin:7px 0}
+footer a:hover{color:#fff}
+.copy{border-top:1px solid #ffffff14;margin-top:36px;padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
+
+/* floating */
+.fab{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;align-items:end;gap:12px;z-index:60}
+.fab a{display:flex;align-items:center;gap:10px;color:#fff;border-radius:99px;box-shadow:0 10px 26px #0004}
+.fab .round{width:52px;height:52px;justify-content:center;background:var(--mint);animation:pulse 2s infinite}
+.fab .call{background:var(--blue);padding:8px 18px 8px 8px;font-size:13px;font-weight:700}
+.fab .call i{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e88}70%{box-shadow:0 0 0 16px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;transition:transform .4s cubic-bezier(.3,1.4,.5,1);z-index:70}
+.toast.show{transform:translate(-50%,0)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+@media (max-width:960px){
+  .calc,.two{grid-template-columns:1fr}
+  .result{position:relative;top:0}
+  .slide{flex-basis:50%}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .search{display:none}
+}
+@media (max-width:600px){
+  .slide{flex-basis:100%}
+  .field-row{grid-template-columns:1fr}
+  .topbar .hide-sm{display:none}
+  .fab .call span{display:none}.fab .call{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div><span class="dot"></span>Technicians available today <span class="hide-sm">· Daily 9:00 AM – 9:00 PM</span></div>
+  <div style="display:flex;gap:14px;align-items:center">
+    <a href="tel:+000000000" class="hide-sm">+00 000 000 000</a>
+    <div class="lang"><button class="on">EN</button><button>UR</button></div>
+  </div>
+</div></div>
+
+<header id="hdr">
+  <div class="wrap head">
+    <a class="logo" href="#">
+      <span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg></span>
+      <span>CoolNest<small>Cooling &amp; appliances</small></span>
+    </a>
+    <form class="search" action="shop.html">
+      <input name="q" placeholder="Search split ACs, fridges, spare parts…">
+      <button>Search</button>
+    </form>
+    <a class="cart" href="shop.html"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 12h11L21 8H7"/></svg> Cart · <span id="cartCount">0</span></a>
+  </div>
+  <nav class="main"><div class="wrap">
+    <a href="index.html" class="active">AC Calculator</a><a href="shop.html">Shop</a><a href="shop.html?dept=ac">❄ ACs</a><a href="shop.html?dept=electronics">📱 Electronics</a><a href="shop.html?dept=men">🧔 Men</a><a href="shop.html?dept=women">💄 Women &amp; Beauty</a><a href="shop.html?dept=kids">🧸 Kids</a><a href="#models">AC types</a><a href="admin.html">Admin</a>
+  </div></nav>
+</header>
+
+<section class="hero" id="hero" data-scene>
+  <div class="hero-snow" id="snow"></div>
+  <div class="hero-art" data-depth=".7"><div class="fx-float" id="heroArt"></div></div>
+  <div class="wrap">
+    <div class="crumbs">Home / <b>AC Size Calculator</b></div>
+    <h1 class="reveal">Find the right <span>AC size</span><br>in under a minute</h1>
+    <p class="reveal d1">Tell us about your room. We work out the heat load in BTU and suggest the tonnage that keeps it cool through the hottest months, without paying for more than you need.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="calc">
+    <div class="card reveal">
+      <div class="card-head">
+        <h2>Your room</h2>
+        <div class="seg" id="unitSeg"><button data-u="ft" class="on">Feet</button><button data-u="m">Meters</button></div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label class="f" for="len">Length</label>
+          <div class="inp"><input id="len" type="number" min="1" step="0.5" value="14"><em class="u">ft</em></div>
+          <input type="range" id="lenR" min="4" max="50" step="0.5" value="14">
+        </div>
+        <div>
+          <label class="f" for="wid">Width</label>
+          <div class="inp"><input id="wid" type="number" min="1" step="0.5" value="12"><em class="u">ft</em></div>
+          <input type="range" id="widR" min="4" max="50" step="0.5" value="12">
+        </div>
+      </div>
+
+      <div class="group"><label class="f">Ceiling height</label>
+        <div class="chips" data-k="ceil">
+          <button class="chip" data-v="8">8 ft</button><button class="chip on" data-v="9">9 ft</button>
+          <button class="chip" data-v="10">10 ft</button><button class="chip" data-v="12">12 ft</button>
+        </div></div>
+
+      <div class="group"><label class="f">What is the room used for?</label>
+        <div class="chips" data-k="room">
+          <button class="chip on" data-v="1" data-n="Bedroom">Bedroom</button>
+          <button class="chip" data-v="1.1" data-n="Lounge">Lounge</button>
+          <button class="chip" data-v="1.3" data-n="Kitchen">Kitchen</button>
+          <button class="chip" data-v="1.15" data-n="Office / shop">Office / shop</button>
+        </div></div>
+
+      <div class="group"><label class="f">Sunlight</label>
+        <div class="chips" data-k="sun">
+          <button class="chip" data-v="0.9" data-n="Mostly shade">Mostly shade</button>
+          <button class="chip on" data-v="1" data-n="Average">Average</button>
+          <button class="chip" data-v="1.15" data-n="Strong sun">Strong sun</button>
+        </div></div>
+
+      <div class="group"><label class="f">Floor</label>
+        <div class="chips" data-k="floor">
+          <button class="chip on" data-v="1" data-n="Lower / middle">Lower / middle</button>
+          <button class="chip" data-v="1.12" data-n="Top floor">Top floor (roof above)</button>
+        </div></div>
+
+      <div class="group"><label class="f">People in the room</label>
+        <div style="display:flex;align-items:center">
+          <div class="stepper"><button id="pMinus" aria-label="fewer">−</button><output id="ppl">2</output><button id="pPlus" aria-label="more">+</button></div>
+          <span class="hint">Count the usual number at the same time</span>
+        </div></div>
+    </div>
+
+    <aside class="card result reveal d2">
+      <div class="lbl">Suggested capacity</div>
+      <div class="big"><b id="tons">1</b><span>Ton</span></div>
+      <span class="pill" id="btuPill">12,000 BTU</span>
+      <div class="gauge"><i id="gauge"></i></div>
+      <div class="gauge-cap"><span>Load vs unit</span><span id="gaugeTxt">84%</span></div>
+      <dl class="rows">
+        <div><dt>Floor area</dt><dd id="rArea">–</dd></div>
+        <div><dt>Heat load</dt><dd id="rLoad">–</dd></div>
+        <div><dt>Ceiling</dt><dd id="rCeil">–</dd></div>
+        <div><dt>Sunlight</dt><dd id="rSun">–</dd></div>
+        <div><dt>Floor</dt><dd id="rFloor">–</dd></div>
+      </dl>
+      <div class="btns">
+        <a class="btn primary" href="shop.html" id="shopBtn">See 1 ton models →</a>
+        <a class="btn ghost" href="#" onclick="event.preventDefault();toast('Survey request sent (demo)')">Ask for a free home visit</a>
+      </div>
+    </aside>
+  </div>
+  <section class="match" id="match"><h2 id="mTitle">ACs that fit your room</h2><p class="sub" id="mSub"></p><div class="mrail" id="mrail"></div></section>
+  <p class="note reveal">This is a guide, not a guarantee. Big windows, poor insulation and hot appliances change the load, so a technician should check the room before installing.</p>
+
+  <!-- slider -->
+  <section class="block" id="models">
+    <div class="sec-head reveal">
+      <div><h2>Which type of AC fits you?</h2><p>Swipe or use the arrows. Cards matching your result are highlighted.</p></div>
+      <div class="arrows"><button id="prev" aria-label="previous">‹</button><button id="next" aria-label="next">›</button></div>
+    </div>
+    <div class="slider reveal d1" id="slider"><div class="track" id="track"></div></div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="block">
+    <div class="two">
+      <div class="reveal">
+        <div class="sec-head"><h2>Size at a glance</h2></div>
+        <table>
+          <thead><tr><th>Floor area</th><th>BTU/h</th><th>Capacity</th></tr></thead>
+          <tbody id="guide"></tbody>
+        </table>
+      </div>
+      <div class="reveal d1">
+        <div class="sec-head"><h2>Good to know</h2></div>
+        <div class="tips">
+          <div class="tip"><div class="ic">1</div><div><h4>Too small costs more</h4><p>An undersized unit never switches off and still leaves the room warm on peak days.</p></div></div>
+          <div class="tip"><div class="ic">2</div><div><h4>Too big is not better</h4><p>Oversized units cool in short bursts and do not remove humidity well.</p></div></div>
+          <div class="tip"><div class="ic">3</div><div><h4>Pick inverter for long hours</h4><p>If the AC runs most of the day, inverter models usually pay back through lower bills.</p></div></div>
+          <div class="tip"><div class="ic">4</div><div><h4>Roof rooms run hotter</h4><p>Top floor rooms and west-facing glass often need the next size up.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat reveal"><b data-count="4800">0</b><span>Rooms sized</span></div>
+    <div class="stat reveal d1"><b data-count="1200">0</b><span>Installs done</span></div>
+    <div class="stat reveal d2"><b data-count="98" data-suf="%">0</b><span>Happy customers</span></div>
+    <div class="stat reveal d3"><b data-count="24" data-suf="h">0</b><span>Average response</span></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="logo" style="color:#fff"><span class="logo-mark">❄</span><span>CoolNest<small style="color:#94a3b8">Cooling &amp; appliances</small></span></div>
+        <p style="margin-top:14px">Placeholder brand for a demo page. Swap in your own name, logo and details.</p></div>
+      <div><h5>Pages</h5><ul><li><a href="#">Home</a></li><li><a href="#">Shop</a></li><li><a href="#">AC Calculator</a></li><li><a href="#">Blog</a></li></ul></div>
+      <div><h5>Services</h5><ul><li><a href="#">AC install &amp; repair</a></li><li><a href="#">Fridge repair</a></li><li><a href="#">Washer repair</a></li><li><a href="#">Gas &amp; servicing</a></li></ul></div>
+      <div><h5>Contact</h5><ul><li>+00 000 000 000</li><li>hello@example.com</li><li>Your street, your city</li></ul></div>
+    </div>
+    <div class="copy"><span>© 2026 CoolNest (demo)</span><span>Cash on delivery · Bank transfer</span></div>
+  </div>
+</footer>
+
+<div class="fab">
+  <a class="round" href="#" aria-label="chat" onclick="event.preventDefault();toast('Chat is a demo')"><svg width="24" height="24" fill="#fff" viewBox="0 0 24 24"><path d="M4 4h16v11H8l-4 4z"/></svg></a>
+  <a class="call" href="tel:+000000000"><i>☎</i><span>Call us<br>+00 000 000 000</span></a>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={unit:'ft',ceil:9,room:1,sun:1,floor:1,people:2};
+const SIZES=[1,1.5,2,2.5,3,4,5];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* ---- inputs ---- */
+function syncRange(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%')}
+[['len','lenR'],['wid','widR']].forEach(([a,b])=>{
+  const n=$('#'+a), r=$('#'+b);
+  n.addEventListener('input',()=>{r.value=n.value;syncRange(r);calc()});
+  r.addEventListener('input',()=>{n.value=r.value;syncRange(r);calc()});
+  syncRange(r);
+});
+$$('.chips').forEach(g=>g.addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  state[g.dataset.k]=+c.dataset.v; calc();
+}));
+$('#pMinus').onclick=()=>{state.people=Math.max(1,state.people-1);$('#ppl').value=state.people;calc()};
+$('#pPlus').onclick=()=>{state.people=Math.min(20,state.people+1);$('#ppl').value=state.people;calc()};
+$('#unitSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.dataset.u===state.unit) return;
+  const toM=b.dataset.u==='m', f=toM?0.3048:1/0.3048;
+  $$('#unitSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  state.unit=b.dataset.u;
+  $$('.u').forEach(u=>u.textContent=state.unit);
+  [['len','lenR'],['wid','widR']].forEach(([a,c])=>{
+    const n=$('#'+a), r=$('#'+c);
+    r.min=toM?1:4; r.max=toM?15:50; r.step=toM?0.1:0.5;
+    n.value=(+n.value*f).toFixed(1).replace(/\.0$/,''); r.value=n.value; syncRange(r);
+  });
+  calc();
+});
+
+/* ---- animated number ---- */
+function tween(el,to,dec=0,suf=''){
+  cancelAnimationFrame(el._raf); clearTimeout(el._fin);
+  el._fin=setTimeout(()=>{cancelAnimationFrame(el._raf);el._cur=to;el.textContent=(dec?to.toFixed(dec).replace(/\.0$/,''):fmt(to))+suf},650);
+  const from=parseFloat(el._cur||0), t0=performance.now(), d=600;
+  (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/d)), e=1-Math.pow(1-k,3), v=from+(to-from)*e;
+    el._cur=v; el.textContent=(dec?v.toFixed(dec).replace(/\.0$/,''):fmt(v))+suf; if(k<1) el._raf=requestAnimationFrame(step)})(t0);
+}
+
+/* ---- calculation ---- */
+let lastTons=null;
+function calc(){
+  let L=+$('#len').value||0, W=+$('#wid').value||0;
+  const areaM = state.unit==='ft' ? L*W*0.0929 : L*W;
+  const ceilF = state.ceil/9;
+  const extra = Math.max(0,state.people-2)*600;
+  const load = areaM*560*ceilF*state.room*state.sun*state.floor + extra;
+  const tons = SIZES.find(t=>t*12000>=load) ?? SIZES[SIZES.length-1];
+  const btu = tons*12000;
+
+  tween($('#tons'),tons,1);
+  $('#btuPill').textContent=fmt(btu)+' BTU';
+  if(lastTons!==tons){$('.big').classList.remove('pop');void $('.big').offsetWidth;$('.big').classList.add('pop');lastTons=tons;}
+  const pct=Math.min(100,load/btu*100);
+  $('#gauge').style.width=pct+'%'; $('#gaugeTxt').textContent=Math.round(pct)+'%';
+  $('#rArea').textContent=areaM.toFixed(1)+' m² · '+fmt(areaM/0.0929)+' ft²';
+  tween($('#rLoad'),load,0,' BTU/h');
+  $('#rCeil').textContent=state.ceil+' ft';
+  $('#rSun').textContent=$('[data-k=sun] .on').dataset.n;
+  $('#rFloor').textContent=$('[data-k=floor] .on').dataset.n;
+  $('#shopBtn').textContent=`Shop ${tons} ton ACs →`; $('#shopBtn').href='shop.html?dept=ac&ton='+tons;
+  if(lastMatch!==tons){lastMatch=tons;drawMatch(tons)}
+  $$('#guide tr').forEach(r=>r.classList.toggle('hit',+r.dataset.t===tons));
+  $$('.slide').forEach(s=>s.querySelector('.inner').style.outline=s.dataset.t.split(',').includes(String(tons))?'2px solid var(--sky)':'none');
+}
+
+/* ---- guide table ---- */
+const GUIDE=[[0,12,1],[12,20,1.5],[20,28,2],[28,35,2.5],[35,42,3],[42,55,4],[55,70,5]];
+$('#guide').innerHTML=GUIDE.map(([a,b,t])=>`<tr data-t="${t}"><td>${a} – ${b} m²</td><td>${fmt(t*12000)}</td><td>${t} Ton</td></tr>`).join('');
+
+/* ---- slider ---- */
+const ART=(c1,c2,shape)=>`<div class="art" style="background:linear-gradient(135deg,${c1},${c2})">${shape}</div>`;
+const unitSVG=`<svg width="190" height="80" viewBox="0 0 190 80"><rect x="5" y="10" width="180" height="55" rx="12" fill="#fff"/><rect x="20" y="48" width="150" height="5" rx="2" fill="#cbd5e1"/><circle cx="160" cy="25" r="4" fill="#22c55e"/></svg>`;
+const towerSVG=`<svg width="80" height="130" viewBox="0 0 80 130"><rect x="10" y="5" width="60" height="120" rx="12" fill="#fff"/>${[30,42,54,66,78].map(y=>`<rect x="22" y="${y}" width="36" height="4" rx="2" fill="#cbd5e1"/>`).join('')}</svg>`;
+const windowSVG=`<svg width="140" height="100" viewBox="0 0 140 100"><rect x="10" y="10" width="120" height="80" rx="10" fill="#fff"/>${[25,35,45,55,65,75].map(y=>`<rect x="25" y="${y}" width="90" height="4" rx="2" fill="#cbd5e1"/>`).join('')}</svg>`;
+const cassSVG=`<svg width="120" height="120" viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="14" fill="#fff"/><rect x="35" y="35" width="50" height="50" rx="6" fill="#e2e8f0"/><path d="M20 20h80M20 100h80M20 20v80M100 20v80" stroke="#cbd5e1" stroke-width="6"/></svg>`;
+const portSVG=`<svg width="80" height="120" viewBox="0 0 80 120"><rect x="10" y="10" width="60" height="95" rx="14" fill="#fff"/><circle cx="25" cy="110" r="6" fill="#fff"/><circle cx="55" cy="110" r="6" fill="#fff"/><rect x="22" y="25" width="36" height="20" rx="4" fill="#e2e8f0"/></svg>`;
+const SLIDES=[
+ {n:'Wall split, inverter',d:'Quiet, efficient and the usual pick for bedrooms and lounges.',tag:'Most popular',t:'1,1.5,2',m:['1 – 2 ton','Low noise','Saves power'],a:ART('#1f6feb','#5cc8ff',unitSVG)},
+ {n:'Floor standing',d:'Strong airflow for big halls, majlis and open plan spaces.',tag:'Large rooms',t:'3,4,5',m:['3 – 5 ton','Wide throw'],a:ART('#0f766e','#5eead4',towerSVG)},
+ {n:'Window unit',d:'One box, simple fit, and the lowest upfront cost.',tag:'Budget',t:'1,1.5,2',m:['1 – 2 ton','Easy install'],a:ART('#9333ea','#c4b5fd',windowSVG)},
+ {n:'Ceiling cassette',d:'Sits flush in the ceiling and spreads air four ways, great for shops.',tag:'Shops & offices',t:'2,2.5,3,4',m:['2 – 4 ton','4-way air'],a:ART('#ea580c','#fdba74',cassSVG)},
+ {n:'Portable',d:'Roll it between rooms. No fixed installation needed.',tag:'Renters',t:'1',m:['≈1 ton','No drilling'],a:ART('#475569','#cbd5e1',portSVG)},
+ {n:'Wall split, high capacity',d:'Big split units for lounges with lots of glass or sun.',tag:'Sunny rooms',t:'2.5,3',m:['2.5 – 3 ton','Turbo mode'],a:ART('#0b1b33','#1f6feb',unitSVG)},
+];
+const track=$('#track');
+track.innerHTML=SLIDES.map(s=>`<div class="slide" data-t="${s.t}"><div class="inner">${s.a.replace('</div>',`<span class="tag">${s.tag}</span></div>`)}<div class="body"><h3>${s.n}</h3><p>${s.d}</p><div class="meta">${s.m.map(x=>`<span>${x}</span>`).join('')}</div></div></div></div>`).join('');
+let idx=0, timer;
+const perView=()=>innerWidth<=600?1:innerWidth<=960?2:3;
+const pages=()=>SLIDES.length-perView()+1;
+function renderDots(){$('#dots').innerHTML=Array.from({length:pages()},(_,i)=>`<button class="${i===idx?'on':''}" aria-label="slide ${i+1}"></button>`).join('')}
+function go(i){idx=(i+pages())%pages();track.style.transform=`translateX(-${idx*100/perView()}%)`;renderDots()}
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go([...b.parentNode.children].indexOf(b));restart()}});
+$('#prev').onclick=()=>{go(idx-1);restart()}; $('#next').onclick=()=>{go(idx+1);restart()};
+function restart(){clearInterval(timer);timer=setInterval(()=>go(idx+1),4000)}
+const sl=$('#slider'); sl.onmouseenter=()=>clearInterval(timer); sl.onmouseleave=restart;
+let sx=null; sl.addEventListener('pointerdown',e=>sx=e.clientX);
+sl.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40){go(idx+(dx<0?1:-1));restart()}sx=null});
+addEventListener('resize',()=>go(Math.min(idx,pages()-1)));
+go(0); restart();
+
+/* ---- scroll reveal + counters ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+  const c=e.target.querySelector('[data-count]'); if(c&&!c.done){c.done=1;tween(c,+c.dataset.count,0,c.dataset.suf||'')}
+  io.unobserve(e.target)}),{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+addEventListener('scroll',()=>$('#hdr').classList.toggle('scrolled',scrollY>10));
+
+/* ---- hero snowflakes ---- */
+for(let i=0;i<14;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';
+  f.style.cssText=`left:${Math.random()*100}%;top:-20px;font-size:${10+Math.random()*18}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s`;$('#hero').appendChild(f)}
+
+/* ---- toast + lang ---- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+$$('.lang button').forEach(b=>b.onclick=()=>{$$('.lang button').forEach(x=>x.classList.toggle('on',x===b));if(b.textContent!=='EN')toast('Urdu version coming next')});
+
+/* ---- products that match the result, plus 3D hero art ---- */
+let lastMatch=null;
+function drawMatch(tons){
+  const acs=DB.products().filter(p=>DB.isAC(p)&&p.stock>0);
+  let ps=acs.filter(p=>p.ton===tons);
+  const exact=ps.length>0; if(!exact)ps=acs.sort((a,b)=>Math.abs(a.ton-tons)-Math.abs(b.ton-tons)).slice(0,4);
+  $('#mTitle').textContent=exact?`${tons} ton ACs that fit your room`:'Closest sizes we have in stock';
+  $('#mSub').textContent=exact?`${ps.length} model${ps.length>1?'s':''} ready to ship, with free installation on inverter splits.`:`We have no ${tons} ton unit in stock right now. These are the nearest sizes.`;
+  const money=n=>DB.money(n);
+  $('#mrail').innerHTML=ps.map((p,i)=>`<a class="mcard" data-tilt href="product.html?id=${p.id}" style="animation-delay:${i*90}ms"><span class="im">${productPic(p,'100%',{anim:false})}</span><div class="b"><span class="tg">${DB.TYPES[p.type]} · ${p.ton} ton${p.inverter?' · Inverter':''}</span><h4>${p.name.replace(/[<>&]/g,'')}</h4><div class="pr"><b>${money(p.price)}</b>${p.oldPrice>p.price?`<s>${money(p.oldPrice)}</s>`:''}</div><span class="go">View details →</span></div></a>`).join('');
+}
+$('#heroArt').innerHTML=productArt('split','100%');
+$('#snow').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*53)%100}%;font-size:${10+(i*7)%14}px;animation-duration:${6+(i*3)%7}s;animation-delay:-${(i*1.7)%8}s">❄</i>`).join('');
+
+calc();
+document.getElementById('cartCount').textContent=DB.cartTotals().count;
+$$('.logo span:last-child').forEach(e=>e.firstChild.textContent=DB.settings().name);
+</script>
+</body>
+</html>
